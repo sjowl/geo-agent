@@ -1,0 +1,18 @@
+{
+  "side": "rrf",
+  "context_recall": 0.9,
+  "faithfulness": 0.9825,
+  "n_context_recall": 20,
+  "n_faithfulness": 20,
+  "faithfulness_available": true,
+  "response_source_counts": {
+    "generated_by_side_llm": 20
+  },
+  "response_generation_errors": [],
+  "context_recall_error": null,
+  "faithfulness_error": null,
+  "faithfulness_import_error": null,
+  "ragas_version": "0.4.4",
+  "error": null,
+  "faithfulness_nan_count": 1
+}

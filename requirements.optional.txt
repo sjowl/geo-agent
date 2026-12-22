@@ -1,0 +1,49 @@
+# ======================================================================
+# #23 存储分布式化 —— 可选依赖清单（默认镜像不安装）
+# ----------------------------------------------------------------------
+# 主 requirements.txt 不包含本文件任何包；默认 SQLite 路径与鉴权关闭路径
+# 不需要这些依赖。仅在启用对应能力时按需安装：
+#
+#   pip install -r requirements.optional.txt
+#
+# 或按能力单独安装（见下方分组注释）。
+#
+# 版本说明（2026-12-17 在 yanji-geo-agent:latest 临时容器
+#   Python 3.10.22 / langgraph 1.2.20 / langgraph-checkpoint 4.3.1 实测
+#   pip 安装 + import 全部成功，未升级镜像既有 langgraph-checkpoint）：
+#     psycopg[binary]            3.3.10   （psycopg-binary 3.3.10 / psycopg-pool 3.3.4）
+#     redis                      8.1.0
+#     PyJWT                      2.15.1
+#     langgraph-checkpoint-postgres 3.2.1 （要求 langgraph-checkpoint>=4.3.0,<5.0.0，
+#                                           镜像 4.3.1 满足；PostgresSaver 导入成功）
+# 注意：生产环境建议在独立虚拟环境/独立镜像层安装，避免在运行容器内直接 pip install
+#       导致 huggingface-hub / langchain 等传递依赖被升级（#22 ragas 教训）。
+# ======================================================================
+
+# ---- 组 1：PostgreSQL 存储后端（STATE_BACKEND=postgres）----
+# psycopg v3 二进制包，无需系统 libpq；core/store.py 的 PostgresStore 使用。
+# 若环境无法安装 binary 版，可改用 psycopg2-binary（二选一，不要同时装）：
+#   psycopg2-binary>=2.9.9
+psycopg[binary]>=3.2,<4
+
+# ---- 组 2：Redis 分布式抢占锁（STATE_LOCK_BACKEND=redis）----
+# core/store.py 的 _RedisLockManager 使用 SET NX PX + Lua 比对 token 释放。
+redis>=5.0,<9
+
+# ---- 组 3：LangGraph checkpoint 落 PostgreSQL（CHECKPOINTER_BACKEND=postgres）----
+# 与主清单 langgraph==1.2.20 / langgraph-checkpoint==4.3.1 兼容（实测 3.2.1）。
+# 启用前还需组 1 的 psycopg。
+langgraph-checkpoint-postgres>=3.0,<4
+
+# ---- 组 4：JWT 鉴权（AUTH_ENABLED=true 且配置 AUTH_JWT_SECRET）----
+# 静态 Bearer token（AUTH_TOKEN）模式不需要本包；仅 JWT 模式需要。
+PyJWT>=2.9,<3
+
+# ---- 组 5：#24 推理性能可选能力（默认镜像不安装；默认全部关闭）----
+# ONNX 嵌入后端（EMBEDDING_BACKEND=onnx）：core/rag.py 的 onnx 预留分支依赖。
+# 未安装时选择 onnx 后端会抛出明确 RuntimeError（含本安装提示），不会静默伪装为 local。
+onnxruntime>=1.18,<2
+# 本地 reranker（RERANKER_ENABLED=true 且未配置 RERANKER_HTTP_URL）使用
+# sentence-transformers.CrossEncoder；主 requirements.txt 已固定 sentence-transformers==2.7.0，
+# 运行镜像内已具备，故此处不重复 pin。HTTP rerank（RERANKER_HTTP_URL）复用主清单已有的
+# requests==2.34.2，不引入 httpx（主镜像未安装 httpx）。

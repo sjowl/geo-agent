@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>语音输入组件</title>
+<!--
+  #14 浏览器语音（ASR）本地组件
+  - 零第三方依赖，仅使用浏览器原生 Web Speech API（window.SpeechRecognition / webkitSpeechRecognition）
+  - 由 Streamlit declare_component("voice_input", path=...) 加载
+  - 识别结果通过 Streamlit.setComponentValue(text) 回传 Python 侧
+  - 不支持的浏览器（如部分 Firefox / 非安全上下文）显示友好提示并禁用麦克风
+-->
+<style>
+  :root {
+    --vi-primary: #1f3a8a;
+    --vi-primary-soft: #e8f0fe;
+    --vi-danger: #c5221f;
+    --vi-ok: #188038;
+    --vi-text: #202124;
+    --vi-muted: #5f6368;
+    --vi-border: #dadce0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--vi-text);
+    background: transparent;
+  }
+  .vi-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 2px;
+  }
+  .vi-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .vi-mic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 96px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 20px;
+    border: 1px solid var(--vi-border);
+    background: #fff;
+    color: var(--vi-primary);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .vi-mic:hover:not(:disabled) { background: var(--vi-primary-soft); border-color: var(--vi-primary); }
+  .vi-mic:disabled { opacity: .55; cursor: not-allowed; }
+  .vi-mic.listening {
+    background: var(--vi-danger);
+    border-color: var(--vi-danger);
+    color: #fff;
+    animation: vi-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes vi-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(197, 34, 31, .35); }
+    50% { box-shadow: 0 0 0 8px rgba(197, 34, 31, 0); }
+  }
+  .vi-status { font-size: 13px; color: var(--vi-muted); }
+  .vi-status.listening { color: var(--vi-danger); font-weight: 600; }
+  .vi-status.ok { color: var(--vi-ok); }
+  .vi-interim {
+    width: 100%;
+    min-height: 22px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--vi-primary);
+    background: var(--vi-primary-soft);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: none;
+  }
+  .vi-interim.show { display: block; }
+  .vi-unsupported {
+    font-size: 13px;
+    color: #b06000;
+    background: #fef7e0;
+    border: 1px solid #f9d976;
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.5;
+  }
+  .vi-hint { font-size: 12px; color: var(--vi-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="vi-wrap">
+  <div class="vi-row">
+    <button id="viMicBtn" class="vi-mic" type="button" disabled>🎤 开始语音</button>
+    <span id="viStatus" class="vi-status">正在检测浏览器语音能力…</span>
+  </div>
+  <div id="viInterim" class="vi-interim"></div>
+  <div id="viMsg" class="vi-unsupported" style="display:none;"></div>
+  <div class="vi-hint">识别语言：中文（普通话）。识别结果会自动回传到下方输入区，可选择「填入输入框」或「直接发送」。</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Streamlit 组件通信 ----------
+  // 官方组件模板：监听 streamlit:message，收到 {type:"streamlit:render"} 后初始化
+  function sendMessageToStreamlitClient(type, data) {
+    var outData = Object.assign({ isStreamlitMessage: true, type: type }, data);
+    window.parent.postMessage(outData, "*");
+  }
+  var Streamlit = window.Streamlit || {};
+  Streamlit.setComponentValue = function (value) {
+    sendMessageToStreamlitClient("streamlit:setComponentValue", { value: value });
+  };
+  Streamlit.setFrameHeight = function (height) {
+    sendMessageToStreamlitClient("streamlit:setFrameHeight", { height: height });
+  };
+  function initStreamlit() {
+    sendMessageToStreamlitClient("streamlit:componentReady", { apiVersion: 1 });
+  }
+  window.addEventListener("message", function (event) {
+    if (event.data && event.data.type === "streamlit:render") {
+      // 组件参数（本组件暂不依赖 args，预留）
+      // var args = event.data.args || {};
+      render();
+    }
+  });
+
+  // ---------- DOM ----------
+  var micBtn = document.getElementById("viMicBtn");
+  var statusEl = document.getElementById("viStatus");
+  var interimEl = document.getElementById("viInterim");
+  var msgEl = document.getElementById("viMsg");
+
+  var recognition = null;
+  var listening = false;
+  var finalTranscript = "";
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = "vi-status" + (cls ? " " + cls : "");
+  }
+  function showMsg(text) {
+    msgEl.textContent = text;
+    msgEl.style.display = "block";
+  }
+  function hideMsg() {
+    msgEl.style.display = "none";
+  }
+  function setInterim(text) {
+    if (text) {
+      interimEl.textContent = text;
+      interimEl.classList.add("show");
+    } else {
+      interimEl.textContent = "";
+      interimEl.classList.remove("show");
+    }
+  }
+  function setMicListening(on) {
+    listening = on;
+    if (on) {
+      micBtn.classList.add("listening");
+      micBtn.textContent = "⏹ 停止识别";
+    } else {
+      micBtn.classList.remove("listening");
+      micBtn.textContent = "🎤 开始语音";
+    }
+  }
+
+  // ---------- 能力检测 ----------
+  function getRecognitionCtor() {
+    var w = window;
+    return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+  }
+
+  function buildRecognition() {
+    var Ctor = getRecognitionCtor();
+    if (!Ctor) return null;
+    var rec = new Ctor();
+    rec.lang = "zh-CN";
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = function () {
+      setMicListening(true);
+      setStatus("正在聆听，请说话…", "listening");
+      hideMsg();
+    };
+
+    rec.onresult = function (event) {
+      var interim = "";
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        var result = event.results[i];
+        var transcript = result[0] ? result[0].transcript : "";
+        if (result.isFinal) {
+          finalTranscript += transcript;
+        } else {
+          interim += transcript;
+        }
+      }
+      setInterim(finalTranscript + interim);
+      if (finalTranscript) {
+        // 最终结果回传 Python（字符串）；Python 侧决定填入还是直接发送
+        Streamlit.setComponentValue(finalTranscript.trim());
+      }
+    };
+
+    rec.onerror = function (event) {
+      var err = event.error || "unknown";
+      setMicListening(false);
+      setInterim("");
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        showMsg("麦克风权限被拒绝，请在浏览器地址栏允许麦克风后重试。");
+        setStatus("麦克风不可用", "");
+      } else if (err === "no-speech") {
+        showMsg("没有检测到语音，请再试一次。");
+        setStatus("未检测到语音", "");
+      } else if (err === "network") {
+        showMsg("语音识别服务网络异常（Chrome 识别依赖联网服务），请检查网络后重试。");
+        setStatus("识别服务异常", "");
+      } else if (err === "audio-capture") {
+        showMsg("未找到麦克风设备，请检查设备连接。");
+        setStatus("无麦克风设备", "");
+      } else {
+        showMsg("语音识别出错：" + err + "，可改用文字输入。");
+        setStatus("识别出错", "");
+      }
+    };
+
+    rec.onend = function () {
+      setMicListening(false);
+      setInterim("");
+      if (finalTranscript) {
+        setStatus("识别完成，已回传文本", "ok");
+      } else if (!msgEl.style.display || msgEl.style.display === "none") {
+        setStatus("已停止，可再次点击麦克风", "");
+      }
+      // 重置累积文本，便于下一次识别
+      finalTranscript = "";
+    };
+
+    return rec;
+  }
+
+  function toggleMic() {
+    if (!recognition) return;
+    if (listening) {
+      try { recognition.stop(); } catch (e) { /* 忽略重复停止 */ }
+      setMicListening(false);
+      setStatus("正在停止…", "");
+      return;
+    }
+    finalTranscript = "";
+    setInterim("");
+    hideMsg();
+    try {
+      recognition.start();
+    } catch (e) {
+      // 常见于上一次识别尚未完全结束
+      showMsg("无法启动识别：" + (e && e.message ? e.message : String(e)) + "，请稍后重试。");
+      setMicListening(false);
+    }
+  }
+
+  function render() {
+    var Ctor = getRecognitionCtor();
+    if (!Ctor) {
+      micBtn.disabled = true;
+      micBtn.textContent = "🎤 语音不可用";
+      setStatus("当前浏览器不支持语音识别", "");
+      showMsg("当前浏览器不支持语音识别，请用文字输入（推荐使用最新版 Chrome / Edge，并通过 http://localhost 或 https 访问）。");
+      Streamlit.setFrameHeight(120);
+      return;
+    }
+    if (!recognition) {
+      recognition = buildRecognition();
+    }
+    micBtn.disabled = false;
+    // 守卫：render() 可能被 streamlit:render 消息与 DOMContentLoaded 兜底各触发一次，
+    // 只绑定一次 click，避免重复监听导致 start 后立即 stop。
+    if (!micBtn.dataset.bound) {
+      micBtn.addEventListener("click", toggleMic);
+      micBtn.dataset.bound = "1";
+    }
+    setStatus("就绪，点击麦克风开始说话", "ok");
+    Streamlit.setFrameHeight(110);
+  }
+
+  // 组件就绪
+  initStreamlit();
+  // 兜底：若 render 消息未到达，也在 DOMContentLoaded 后尝试一次
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { render(); });
+  } else {
+    render();
+  }
+})();
+</script>
+</body>
+</html>

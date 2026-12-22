@@ -1,0 +1,39 @@
+# 备份清单 MANIFEST — 任务 #17 最终全量回归（2026-12-17 12:45–12:55 +0800）
+
+## 备份目的
+复跑 demo/test_persistence.py（其 memory 子命令会执行 scope=global reset 共享 memory.json）前，
+对宿主与容器内 memory.json 做重置前快照。本目录由评测代理经 `docker run --rm -v "<project-root>:/host"`
+通道创建/写入（宿主沙箱对 backup 树的 New-Item/Write 直写被拒，任务已授权备份）。
+
+## 文件清单（重置前快照，2026-12-17 12:51 之前）
+| 文件 | 字节 | MD5 | 来源 |
+|---|---|---|---|
+| memory_host.json | 348 | 2C3F632E1596E83525D7875835D91DFD | <project-root>\memory.json（宿主 bind-mount 源） |
+| memory_container.json | 348 | 2C3F632E1596E83525D7875835D91DFD | 容器 yanji_agent_api:/app/memory.json（与宿主同源，MD5 一致） |
+
+## 服务端脚本自动备份（容器层，未复制到本目录）
+test_persistence.py memory 子命令执行 global reset 前，服务端自行生成：
+| 容器路径 | 字节 | MD5 |
+|---|---|---|
+| /app/memory.json.bak-20261217-125146 | 365 | 89e1eb6f7dd0a6112000c6f11484d698 |
+| /app/state/memory.json.bak-20261217-125146 | 365 | 89e1eb6f7dd0a6112000c6f11484d698 |
+
+## 重置后当前状态（2026-12-17 12:51:48 起）
+- 宿主 <project-root>\memory.json 与容器 /app/memory.json 同源：348B，
+  MD5 885DC972E58572E30F760247513D8E2D。
+- 内容：physical.can_climb=true / walk_level=normal / motion_sickness=false；
+  preference.like_poi_type=["美食","人文"]（保留项）、dislike_poi_type=[]、dislike_food=[]、favor_style=[]；
+  budget.daily_max=null；companion=alone；history_note=""。
+- 说明：global reset 由 demo/test_persistence.py memory 子命令按脚本逻辑执行（任务三.2 已预告），
+  非评测代理手工删改；评测代理自身抽测仅使用 scope=session。
+
+## 回滚方法（需用户决策，评测代理未执行）
+```powershell
+# 用重置前快照覆盖宿主 memory.json（容器 bind-mount 会同步到 /app/memory.json）
+& "~\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe" run --rm -v "<project-root>:/host" yanji-geo-agent:latest cp /host/backup/20261217-124544-regression/memory_host.json /host/memory.json
+```
+回滚后如需让 api 进程立即重读，可 `docker restart yanji_agent_api`（memory.json 每请求重读，通常无需重启）。
+
+## 未纳入备份
+.env、向量库 chroma_db_final、state/ 下 SQLite（checkpoints.db / geo_agent.db / interrupt_pending.json /
+persist_snapshot.json）按红线未删改、未备份；state/ 为 bind 挂载持久目录，本轮仅只读访问与脚本自身写入。

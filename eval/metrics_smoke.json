@@ -1,0 +1,30 @@
+{
+  "task": "#25 metrics smoke",
+  "ts": "2026-12-18T09:14:47+0800",
+  "cases": {
+    "metrics_200": {
+      "pass": true,
+      "status": 200
+    },
+    "has_help_and_uptime": {
+      "pass": true
+    },
+    "request_counter_increments": {
+      "pass": true,
+      "before": 0.0,
+      "after": 2.0
+    },
+    "route_template_labels": {
+      "pass": true,
+      "bad_labels": []
+    },
+    "summary_json": {
+      "pass": true,
+      "status": 200
+    },
+    "metrics_not_self_counted": {
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

@@ -1,0 +1,25 @@
+# ============================================================
+# #P1 生产依赖增量层（应急 / 快速路径）
+# ------------------------------------------------------------
+# 背景：主 Dockerfile 是"多阶段 + 全量 pip install"，在 pypi 不通的环境里
+# 重建会卡在 torch/langchain 那一层（ReadTimeout，几小时级）。这里改成
+# "在现有镜像上只加一层"，把 requirements.prod.txt 装进去：
+#
+#   docker build -f docker/Dockerfile.p1-deps -t yanji-geo-agent:p1 .
+#
+# 层内只装 3 个包（psycopg / langgraph-checkpoint-postgres / redis），
+# 与主 Dockerfile 末尾新增的那一层等价；网络正常时用主 Dockerfile 重建亦可。
+# ============================================================
+FROM yanji-geo-agent:latest
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+COPY requirements.prod.txt /tmp/requirements.prod.txt
+
+RUN pip install --no-cache-dir \
+        --index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+        -r /tmp/requirements.prod.txt
+
+# 自检：装完必须能 import，避免"镜像构建成功但运行时 ImportError"
+RUN python -c "import psycopg, psycopg_pool; from langgraph.checkpoint.postgres import PostgresSaver; import redis; print('p1 deps ok')"

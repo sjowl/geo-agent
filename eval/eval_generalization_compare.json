@@ -1,0 +1,6112 @@
+{
+  "task": "#22 评测泛化：同义改写集 / 跨轮指代扩充集 / 无答案负样本集",
+  "script_version": "1.0.0",
+  "generated_at_utc": "2026-12-17T08:17:10Z",
+  "elapsed_s": 271.93,
+  "session_prefix": "gen-20261217-161238-",
+  "backend_mode": "retrieval_direct_import_core_rag + direct_import_core_rewrite + optional_chat_sse",
+  "environment": {
+    "script_version": "1.0.0",
+    "run_time_utc": "2026-12-17T08:12:38Z",
+    "run_timestamp_local": "20261217-161238",
+    "session_prefix": "gen-20261217-161238-",
+    "python_version": "3.10.22",
+    "platform": "linux",
+    "cwd": "/app",
+    "script_path": "/app/eval_bench/eval_generalization.py",
+    "script_sha256": "b0fb8335c04dc02c4762a688bd032dfaf70af8c4f3061ab94704690a55b20079",
+    "reused_modules": {
+      "eval_retrieval_compare": true,
+      "eval_coref_compare": true
+    },
+    "args": {
+      "synonym_dataset": "/app/eval_bench/synonym_dataset.json",
+      "coref_dataset": "/app/eval_bench/coref_generalization_dataset.json",
+      "unanswerable_dataset": "/app/eval_bench/unanswerable_dataset.json",
+      "out": "/app/eval_bench/eval_generalization_compare.json",
+      "subset": "all",
+      "limit": 0,
+      "skip_chat": false,
+      "coref_chat_limit": 0,
+      "base_url": "http://localhost:8000",
+      "timeout": 180.0,
+      "top_k": 5
+    },
+    "versions": {
+      "langchain": "1.4.9",
+      "langchain_classic": "1.0.8",
+      "chromadb": "1.5.9",
+      "langchain_chroma": "unknown",
+      "langchain_huggingface": "1.2.3",
+      "sentence_transformers": "2.7.0",
+      "requests": "2.34.2",
+      "langchain_openai": "1.7.4"
+    },
+    "baseline_md5_readonly": {
+      "eval_retrieval_compare.json": {
+        "path": "/app/eval_bench/eval_retrieval_compare.json",
+        "exists": true,
+        "md5": "b1b134ee3e90d456762bea0ab2ee0bfe",
+        "size": 411432
+      },
+      "eval_coref_compare.json": {
+        "path": "/app/eval_bench/eval_coref_compare.json",
+        "exists": true,
+        "md5": "8006f3df5c826c250865661bcf9fb700",
+        "size": 21324
+      },
+      "eval_review_metrics.json": {
+        "path": "/app/eval_bench/eval_review_metrics.json",
+        "exists": true,
+        "md5": "33f2c8529dce86eb2abf2c66c32d8379",
+        "size": 70754
+      }
+    },
+    "backend_docs_http": 200,
+    "deepseek_models_http": 200,
+    "deepseek_models_latency_s": 0.249,
+    "core_rag_path": "/app/core/rag.py",
+    "core_rewrite_path": "/app/core/rewrite.py"
+  },
+  "datasets": {
+    "synonym": {
+      "path": "/app/eval_bench/synonym_dataset.json",
+      "exists": true
+    },
+    "coref_generalization": {
+      "path": "/app/eval_bench/coref_generalization_dataset.json",
+      "exists": true
+    },
+    "unanswerable": {
+      "path": "/app/eval_bench/unanswerable_dataset.json",
+      "exists": true
+    }
+  },
+  "metrics_definition": {
+    "synonym": "实体 Recall@1/@3/@5 与文档级 MRR@5，口径同 eval_retrieval_compare.py；两路 basic vs MQ+RRF",
+    "coref": "触发 P/R/Acc、正例改写正确率、回退率、负例正确率、耗时，口径同 eval_coref_compare.py",
+    "unanswerable": "规则拒答正确率（终答拒答词典为主，检索 bigram Jaccard 为降级旁证），无 LLM 评判"
+  },
+  "subsets": {
+    "synonym": {
+      "dataset": {
+        "path": "/app/eval_bench/synonym_dataset.json",
+        "n_total": 50,
+        "n_used": 50,
+        "sha256": "9525e327e42036936b2aa0361a82fa1cafdb5d91ca13a9bfa3ef62a44a4f90b4"
+      },
+      "metrics_definition": {
+        "entity_recall@k": "Top-k 文档拼接文本命中实体数/实体总数（norm_text 去空白子串匹配，与 eval_retrieval_compare.py 一致）",
+        "mrr@5": "文档级：第一条含任意实体文档排名 r，RR=1/r，未命中=0，样本均值",
+        "latency_s": "单次 retriever.invoke wall-clock 秒数（rrf 含 MultiQuery LLM 生成与双路检索+RRF）",
+        "vs_original": "同 source_question_id 改写句指标减原句基线指标"
+      },
+      "aggregate": {
+        "basic": {
+          "n_valid": 50,
+          "recall@1": 0.8437,
+          "recall@3": 0.9412,
+          "recall@5": 0.9641,
+          "mrr@5": 0.99,
+          "latency_s_mean": 0.0255,
+          "latency_s_total": 1.274,
+          "sample_hit_rate@5": 1.0,
+          "avg_hit_entities@5": 3.36
+        },
+        "rrf": {
+          "n_valid": 50,
+          "recall@1": 0.8537,
+          "recall@3": 0.9524,
+          "recall@5": 0.9591,
+          "mrr@5": 0.99,
+          "latency_s_mean": 0.7398,
+          "latency_s_total": 36.991,
+          "sample_hit_rate@5": 1.0,
+          "avg_hit_entities@5": 3.34
+        },
+        "by_category": {
+          "景点": {
+            "n": 15,
+            "basic_recall@5": 0.9389,
+            "rrf_recall@5": 0.9389,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.0335,
+            "rrf_latency_s_mean": 0.759
+          },
+          "美食": {
+            "n": 15,
+            "basic_recall@5": 0.9714,
+            "rrf_recall@5": 0.9714,
+            "basic_mrr@5": 0.9667,
+            "rrf_mrr@5": 0.9667,
+            "basic_latency_s_mean": 0.0225,
+            "rrf_latency_s_mean": 0.7659
+          },
+          "交通": {
+            "n": 8,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.022,
+            "rrf_latency_s_mean": 0.661
+          },
+          "实用文化": {
+            "n": 12,
+            "basic_recall@5": 0.9625,
+            "rrf_recall@5": 0.9417,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.0216,
+            "rrf_latency_s_mean": 0.7358
+          }
+        },
+        "by_paraphrase_type": {
+          "疑问词替换+同义替换": {
+            "n": 1,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.173,
+            "rrf_latency_s_mean": 0.645
+          },
+          "句式变换": {
+            "n": 12,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.0225,
+            "rrf_latency_s_mean": 0.6533
+          },
+          "同义替换": {
+            "n": 25,
+            "basic_recall@5": 0.9515,
+            "rrf_recall@5": 0.9415,
+            "basic_mrr@5": 0.98,
+            "rrf_mrr@5": 0.98,
+            "basic_latency_s_mean": 0.0225,
+            "rrf_latency_s_mean": 0.7364
+          },
+          "疑问词替换+口语化": {
+            "n": 1,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.022,
+            "rrf_latency_s_mean": 0.956
+          },
+          "语序调整+疑问词替换": {
+            "n": 1,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.024,
+            "rrf_latency_s_mean": 1.19
+          },
+          "疑问词替换": {
+            "n": 3,
+            "basic_recall@5": 0.8056,
+            "rrf_recall@5": 0.8056,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.0223,
+            "rrf_latency_s_mean": 0.772
+          },
+          "语序调整": {
+            "n": 2,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.0225,
+            "rrf_latency_s_mean": 0.6505
+          },
+          "口语化": {
+            "n": 5,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.022,
+            "rrf_latency_s_mean": 0.8664
+          }
+        },
+        "multiquery": {
+          "rows_with_mq_record": 50,
+          "errors": 0,
+          "n_subqueries_mean": 3.0,
+          "llm_latency_s_mean": 0.6489,
+          "fallback_like_count": 0
+        },
+        "vs_original_baseline": {
+          "n_compared": 50,
+          "basic": {
+            "orig_recall@5_mean": 0.9591,
+            "para_recall@5_mean": 0.9641,
+            "delta_recall@5_mean": 0.005,
+            "orig_mrr@5_mean": 0.99,
+            "para_mrr@5_mean": 0.99,
+            "delta_mrr@5_mean": 0.0
+          },
+          "rrf": {
+            "orig_recall@5_mean": 0.9458,
+            "para_recall@5_mean": 0.9591,
+            "delta_recall@5_mean": 0.0133,
+            "orig_mrr@5_mean": 0.98,
+            "para_mrr@5_mean": 0.99,
+            "delta_mrr@5_mean": 0.01
+          },
+          "note": "对照 eval_retrieval_compare.json 中同 source_question_id 的原句结果；原句与改写句在同一容器/同一检索链路下复跑，差异反映同义改写鲁棒性（含 LLM 采样波动）。"
+        }
+      },
+      "baseline_reference": {
+        "path": "/app/eval_bench/eval_retrieval_compare.json",
+        "available": true,
+        "n_rows": 65,
+        "md5": "b1b134ee3e90d456762bea0ab2ee0bfe"
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": "syn-001",
+          "source_question_id": 1,
+          "category": "景点",
+          "paraphrase_type": "疑问词替换+同义替换",
+          "question": "中国朝鲜族民俗园在什么位置？要不要买门票？",
+          "original_question": "中国朝鲜族民俗园在哪里？需要门票吗？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "中国朝鲜族民俗园",
+              "延吉",
+              "朝鲜族服饰"
+            ],
+            "latency_s": 0.173,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d6d7d35fc62f",
+              "4d7bbe32bddd",
+              "8552ea59dfe9",
+              "e722df8ffc98",
+              "4b59bac400f5"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "中国朝鲜族民俗园",
+              "延吉",
+              "朝鲜族服饰"
+            ],
+            "latency_s": 0.645,
+            "n_docs_returned": 10,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d6d7d35fc62f",
+              "4d7bbe32bddd",
+              "8552ea59dfe9",
+              "e722df8ffc98",
+              "4b59bac400f5"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.556,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 1,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-002",
+          "source_question_id": 2,
+          "category": "景点",
+          "paraphrase_type": "句式变换",
+          "question": "帽儿山国家森林公园值得看的地方有哪些？",
+          "original_question": "帽儿山国家森林公园有什么看点？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "帽儿山国家森林公园",
+              "延吉",
+              "布尔哈通河"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "56a8b12959d2",
+              "799b57b20e90",
+              "ff88d4b50007",
+              "4b59bac400f5",
+              "67dfc14403b7"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "帽儿山国家森林公园",
+              "延吉",
+              "布尔哈通河"
+            ],
+            "latency_s": 0.613,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "56a8b12959d2",
+              "799b57b20e90",
+              "ff88d4b50007",
+              "4b59bac400f5",
+              "67dfc14403b7"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.519,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 2,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-003",
+          "source_question_id": 3,
+          "category": "景点",
+          "paraphrase_type": "同义替换",
+          "question": "延边博物馆主要展出哪些内容？需要提前预约吗？",
+          "original_question": "延边博物馆主要展示什么？要预约吗？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延边博物馆",
+              "延吉",
+              "朝鲜族"
+            ],
+            "latency_s": 0.026,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "5f0233253841",
+              "306cdda0681c",
+              "b8861fef688e",
+              "68e8311cceeb",
+              "b6bbef0e48b7"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延边博物馆",
+              "延吉",
+              "朝鲜族"
+            ],
+            "latency_s": 0.815,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "5f0233253841",
+              "306cdda0681c",
+              "68e8311cceeb",
+              "b8861fef688e",
+              "b6bbef0e48b7"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.725,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 3,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-004",
+          "source_question_id": 4,
+          "category": "景点",
+          "paraphrase_type": "疑问词替换+口语化",
+          "question": "延吉公园位于哪里？园内都有哪些东西？",
+          "original_question": "延吉公园在什么位置？里面有什么？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉公园",
+              "布尔哈通河",
+              "延吉"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "03b9fb6509ab",
+              "ab7442166abc",
+              "1d058c41ee0f",
+              "dde24124b48a",
+              "dc3ba8d20dc9"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉公园",
+              "布尔哈通河",
+              "延吉"
+            ],
+            "latency_s": 0.956,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "03b9fb6509ab",
+              "ab7442166abc",
+              "1d058c41ee0f",
+              "dde24124b48a",
+              "059d452bbf4c"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.864,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 4,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.3333,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.6667,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-005",
+          "source_question_id": 5,
+          "category": "景点",
+          "paraphrase_type": "语序调整+疑问词替换",
+          "question": "延吉到长白山北坡怎么走？大概需要多长时间？",
+          "original_question": "从延吉怎么去长白山北坡？大概要多久？",
+          "n_entities": 5,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "长白山北坡",
+              "二道白河",
+              "天池",
+              "长白瀑布",
+              "绿渊潭"
+            ],
+            "latency_s": 0.024,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "39e37ee62123",
+              "4f406310ca33",
+              "ce3a1db41b04",
+              "2098895b6a1a",
+              "24573294d60d"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "长白山北坡",
+              "二道白河",
+              "天池",
+              "长白瀑布",
+              "绿渊潭"
+            ],
+            "latency_s": 1.19,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "39e37ee62123",
+              "4f406310ca33",
+              "ce3a1db41b04",
+              "24573294d60d",
+              "2098895b6a1a"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 1.092,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 5,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-006",
+          "source_question_id": 6,
+          "category": "景点",
+          "paraphrase_type": "同义替换",
+          "question": "图们口岸景区可以观赏到哪些景观？",
+          "original_question": "图们口岸景区能看到什么？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "图们口岸",
+              "图们江",
+              "南阳郡",
+              "朝鲜"
+            ],
+            "latency_s": 0.029,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "1164208302fc",
+              "6b1bb5cf6ce8",
+              "ca6c0872a1a5",
+              "ad620d233cf6",
+              "d74040c72db2"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "图们口岸",
+              "图们江",
+              "南阳郡",
+              "朝鲜"
+            ],
+            "latency_s": 1.079,
+            "n_docs_returned": 15,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "1164208302fc",
+              "6b1bb5cf6ce8",
+              "ca6c0872a1a5",
+              "21e4c9acc7b7",
+              "ad620d233cf6"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.989,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 6,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-007",
+          "source_question_id": 7,
+          "category": "景点",
+          "paraphrase_type": "句式变换",
+          "question": "防川景区号称“一眼望三国”，指的是哪三个国家？",
+          "original_question": "防川景区说的“一眼望三国”是哪三个国家？",
+          "n_entities": 6,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 6,
+            "total_entities": 6,
+            "recall@3": 1.0,
+            "hit_entities@3": 6,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "防川景区",
+              "珲春",
+              "龙虎阁",
+              "中国",
+              "朝鲜",
+              "俄罗斯"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d74040c72db2",
+              "57574c0d1648",
+              "d5888bf0d1a4",
+              "f61c2c3def87",
+              "ad620d233cf6"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 6,
+            "total_entities": 6,
+            "recall@3": 1.0,
+            "hit_entities@3": 6,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "防川景区",
+              "珲春",
+              "龙虎阁",
+              "中国",
+              "朝鲜",
+              "俄罗斯"
+            ],
+            "latency_s": 0.987,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d74040c72db2",
+              "57574c0d1648",
+              "d5888bf0d1a4",
+              "f61c2c3def87",
+              "ad620d233cf6"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.888,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 7,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-008",
+          "source_question_id": 8,
+          "category": "景点",
+          "paraphrase_type": "同义替换",
+          "question": "梦都美民俗旅游度假村都提供哪些游玩项目？",
+          "original_question": "梦都美民俗旅游度假村有哪些项目？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "梦都美",
+              "延吉",
+              "温泉",
+              "滑雪"
+            ],
+            "latency_s": 0.025,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "61d1a2fb73a8",
+              "dddc89343c0b",
+              "86b928e05a3a",
+              "67dfc14403b7",
+              "e722df8ffc98"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "梦都美",
+              "延吉",
+              "温泉",
+              "滑雪"
+            ],
+            "latency_s": 0.713,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "61d1a2fb73a8",
+              "dddc89343c0b",
+              "86b928e05a3a",
+              "67dfc14403b7",
+              "e722df8ffc98"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.61,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 8,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-009",
+          "source_question_id": 9,
+          "category": "景点",
+          "paraphrase_type": "疑问词替换",
+          "question": "琵岩山风景区位于何处？有哪些好玩的项目？",
+          "original_question": "琵岩山风景区在哪里？有什么好玩的？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "琵岩山",
+              "龙井市",
+              "玻璃栈道"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "54e09997307b",
+              "9e6549bced0c",
+              "7f52ee5c02f4",
+              "dc84ab668947",
+              "56a8b12959d2"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "琵岩山",
+              "龙井市",
+              "玻璃栈道"
+            ],
+            "latency_s": 0.775,
+            "n_docs_returned": 14,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "54e09997307b",
+              "9e6549bced0c",
+              "7f52ee5c02f4",
+              "799b57b20e90",
+              "dc84ab668947"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.689,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 9,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-010",
+          "source_question_id": 10,
+          "category": "景点",
+          "paraphrase_type": "语序调整",
+          "question": "布尔哈通河穿过延吉城区，沿河一带都有什么夜景？",
+          "original_question": "布尔哈通河穿城而过，延吉沿河有哪些夜景？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "布尔哈通河",
+              "延吉大桥",
+              "延吉"
+            ],
+            "latency_s": 0.024,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "f12d76a0c8cb",
+              "ab7442166abc",
+              "88b3d8245e51",
+              "24573294d60d",
+              "73cd0de88124"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "布尔哈通河",
+              "延吉大桥",
+              "延吉"
+            ],
+            "latency_s": 0.582,
+            "n_docs_returned": 14,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "f12d76a0c8cb",
+              "88b3d8245e51",
+              "ab7442166abc",
+              "c9e0d0f0fcd4",
+              "24573294d60d"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.488,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 10,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-011",
+          "source_question_id": 11,
+          "category": "景点",
+          "paraphrase_type": "疑问词替换",
+          "question": "延吉大学城的网红墙在什么地方？",
+          "original_question": "延吉大学城网红墙在哪里？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 0.6667,
+            "hit_entities@3": 2,
+            "recall@5": 0.6667,
+            "hit_entities@5": [
+              "延吉大学城",
+              "延边大学"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "6af265f906c3",
+              "3297080ea150",
+              "ffecaafe9b86",
+              "60726893c0fc",
+              "acaa3fa924ed"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 0.6667,
+            "hit_entities@3": 2,
+            "recall@5": 0.6667,
+            "hit_entities@5": [
+              "延吉大学城",
+              "延边大学"
+            ],
+            "latency_s": 0.785,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "6af265f906c3",
+              "3297080ea150",
+              "ffecaafe9b86",
+              "60726893c0fc",
+              "a6d7247a9369"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.696,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 11,
+            "basic": {
+              "orig_recall@5": 0.6667,
+              "para_recall@5": 0.6667,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.6667,
+              "para_recall@5": 0.6667,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-012",
+          "source_question_id": 12,
+          "category": "景点",
+          "paraphrase_type": "同义替换",
+          "question": "延吉西市场主要经营哪些商品？",
+          "original_question": "延吉西市场主要卖什么？",
+          "n_entities": 5,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "西市场",
+              "延吉",
+              "辣白菜",
+              "苹果梨",
+              "米肠"
+            ],
+            "latency_s": 0.025,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "c14d3cc65188",
+              "c5e40f8196c9",
+              "5435ce76248f",
+              "e51a220ecfbb",
+              "c6f6cfd25dd0"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "西市场",
+              "延吉",
+              "辣白菜",
+              "苹果梨",
+              "米肠"
+            ],
+            "latency_s": 0.536,
+            "n_docs_returned": 13,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "c14d3cc65188",
+              "c5e40f8196c9",
+              "5435ce76248f",
+              "e51a220ecfbb",
+              "c6f6cfd25dd0"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.442,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 12,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-013",
+          "source_question_id": 13,
+          "category": "景点",
+          "paraphrase_type": "句式变换",
+          "question": "延边大学属于什么类型的学校？",
+          "original_question": "延边大学是一所什么样的学校？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延边大学",
+              "延吉",
+              "211工程"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ffecaafe9b86",
+              "60fd781d671d",
+              "3297080ea150",
+              "5f0233253841",
+              "60726893c0fc"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延边大学",
+              "延吉",
+              "211工程"
+            ],
+            "latency_s": 0.478,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ffecaafe9b86",
+              "60fd781d671d",
+              "3297080ea150",
+              "5f0233253841",
+              "60726893c0fc"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.386,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 13,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-014",
+          "source_question_id": 14,
+          "category": "景点",
+          "paraphrase_type": "疑问词替换",
+          "question": "延吉哪个季节去游玩比较合适？",
+          "original_question": "延吉适合什么季节去旅游？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 0.5,
+            "hit_entities@1": 2,
+            "total_entities": 4,
+            "recall@3": 0.75,
+            "hit_entities@3": 3,
+            "recall@5": 0.75,
+            "hit_entities@5": [
+              "延吉",
+              "苹果梨",
+              "长白山"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "5d872f2ac16c",
+              "73cd0de88124",
+              "24573294d60d",
+              "395ade42a40a",
+              "60726893c0fc"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.5,
+            "hit_entities@1": 2,
+            "total_entities": 4,
+            "recall@3": 0.75,
+            "hit_entities@3": 3,
+            "recall@5": 0.75,
+            "hit_entities@5": [
+              "延吉",
+              "苹果梨",
+              "长白山"
+            ],
+            "latency_s": 0.756,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "5d872f2ac16c",
+              "24573294d60d",
+              "73cd0de88124",
+              "395ade42a40a",
+              "ce3a1db41b04"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.669,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 14,
+            "basic": {
+              "orig_recall@5": 0.75,
+              "para_recall@5": 0.75,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.75,
+              "para_recall@5": 0.75,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-015",
+          "source_question_id": 15,
+          "category": "景点",
+          "paraphrase_type": "同义替换",
+          "question": "延吉市区里有哪些不收门票的公园和博物馆？",
+          "original_question": "延吉市区有哪些免费的公园和博物馆？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 0.6667,
+            "hit_entities@3": 2,
+            "recall@5": 0.6667,
+            "hit_entities@5": [
+              "延吉公园",
+              "延边博物馆"
+            ],
+            "latency_s": 0.021,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ab7442166abc",
+              "5f0233253841",
+              "4d01ec3f20e3",
+              "059d452bbf4c",
+              "1d058c41ee0f"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 0.3333,
+            "hit_entities@3": 1,
+            "recall@5": 0.6667,
+            "hit_entities@5": [
+              "延吉公园",
+              "延边博物馆"
+            ],
+            "latency_s": 0.475,
+            "n_docs_returned": 16,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ab7442166abc",
+              "059d452bbf4c",
+              "1d058c41ee0f",
+              "03b9fb6509ab",
+              "5f0233253841"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.387,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 15,
+            "basic": {
+              "orig_recall@5": 0.6667,
+              "para_recall@5": 0.6667,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.6667,
+              "para_recall@5": 0.6667,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-016",
+          "source_question_id": 16,
+          "category": "美食",
+          "paraphrase_type": "口语化",
+          "question": "延吉冷面长什么样子？",
+          "original_question": "延吉冷面是什么样的？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉冷面",
+              "荞麦面",
+              "泡菜",
+              "牛肉"
+            ],
+            "latency_s": 0.025,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "6f15999f05ab",
+              "a08aa286bf6a",
+              "73cd0de88124",
+              "708cbeeed1a3",
+              "395ade42a40a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉冷面",
+              "荞麦面",
+              "泡菜",
+              "牛肉"
+            ],
+            "latency_s": 0.609,
+            "n_docs_returned": 16,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "6f15999f05ab",
+              "a08aa286bf6a",
+              "73cd0de88124",
+              "708cbeeed1a3",
+              "395ade42a40a"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.522,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 16,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-017",
+          "source_question_id": 17,
+          "category": "美食",
+          "paraphrase_type": "句式变换",
+          "question": "朝鲜族烤肉最具代表性的食材有哪些？",
+          "original_question": "朝鲜族烤肉的代表食材是什么？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "朝鲜族烤肉",
+              "延边黄牛肉",
+              "生菜",
+              "大酱汤"
+            ],
+            "latency_s": 0.025,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "67b58d46415d",
+              "0408eff981bd",
+              "9d6db80ed450",
+              "db60b4238473",
+              "6f15999f05ab"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "朝鲜族烤肉",
+              "延边黄牛肉",
+              "生菜",
+              "大酱汤"
+            ],
+            "latency_s": 0.563,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "67b58d46415d",
+              "0408eff981bd",
+              "9d6db80ed450",
+              "db60b4238473",
+              "6f15999f05ab"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.468,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 17,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-018",
+          "source_question_id": 18,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "石锅拌饭的正确吃法是什么？",
+          "original_question": "石锅拌饭怎么吃？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "石锅拌饭",
+              "韩式辣酱",
+              "鸡蛋"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "228999265b00",
+              "b300c9774b9c",
+              "49f7eaf2232d",
+              "be48792b571f",
+              "02f1d41a45c6"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "石锅拌饭",
+              "韩式辣酱",
+              "鸡蛋"
+            ],
+            "latency_s": 0.547,
+            "n_docs_returned": 10,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "228999265b00",
+              "b300c9774b9c",
+              "49f7eaf2232d",
+              "d5ac80870363",
+              "be48792b571f"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.457,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 18,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-019",
+          "source_question_id": 19,
+          "category": "美食",
+          "paraphrase_type": "口语化",
+          "question": "辣白菜到底是一种什么食物？",
+          "original_question": "辣白菜是什么？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "辣白菜",
+              "泡菜",
+              "朝鲜族"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "2e728b33646a",
+              "18b4857f2cd5",
+              "f8a8669d782d",
+              "be48792b571f",
+              "e76ff55ee6e9"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "辣白菜",
+              "泡菜",
+              "朝鲜族"
+            ],
+            "latency_s": 0.89,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "2e728b33646a",
+              "18b4857f2cd5",
+              "f8a8669d782d",
+              "be48792b571f",
+              "db60b4238473"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.797,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 19,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-020",
+          "source_question_id": 20,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "打糕属于哪种小吃？",
+          "original_question": "打糕是什么小吃？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "打糕",
+              "糯米",
+              "黄豆面",
+              "豆沙"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "770d6aa4b882",
+              "30080d9f339c",
+              "de642776c2e2",
+              "9204532d2c1e",
+              "6e548844ab97"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "打糕",
+              "糯米",
+              "黄豆面",
+              "豆沙"
+            ],
+            "latency_s": 0.754,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "770d6aa4b882",
+              "30080d9f339c",
+              "de642776c2e2",
+              "9204532d2c1e",
+              "6e548844ab97"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.663,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 20,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-021",
+          "source_question_id": 21,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "米肠是一种什么小吃？",
+          "original_question": "米肠是什么？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "米肠",
+              "糯米",
+              "猪血"
+            ],
+            "latency_s": 0.024,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "6e548844ab97",
+              "5ffc101b783e",
+              "f8a8669d782d",
+              "68940174c1d8",
+              "db60b4238473"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "米肠",
+              "糯米",
+              "猪血"
+            ],
+            "latency_s": 1.039,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "6e548844ab97",
+              "5ffc101b783e",
+              "f8a8669d782d",
+              "68940174c1d8",
+              "93990f17e3d8"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.944,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 21,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-022",
+          "source_question_id": 22,
+          "category": "美食",
+          "paraphrase_type": "句式变换",
+          "question": "参鸡汤是一道什么样的汤品？",
+          "original_question": "参鸡汤是什么？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "参鸡汤",
+              "人参",
+              "糯米"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "4fe4469a4346",
+              "61b686a993ad",
+              "e6f4881442ea",
+              "ddadfc78d517",
+              "cd92c9ab25b1"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "参鸡汤",
+              "人参",
+              "糯米"
+            ],
+            "latency_s": 0.693,
+            "n_docs_returned": 14,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "4fe4469a4346",
+              "61b686a993ad",
+              "e6f4881442ea",
+              "ddadfc78d517",
+              "cd92c9ab25b1"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.596,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 22,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-023",
+          "source_question_id": 23,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "延边苹果梨具备哪些特点？",
+          "original_question": "延边苹果梨有什么特点？",
+          "n_entities": 2,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "苹果梨",
+              "延边"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "0a628077f3ca",
+              "ee2a4e38a659",
+              "5d872f2ac16c",
+              "c14d3cc65188",
+              "9e6b505f7586"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "苹果梨",
+              "延边"
+            ],
+            "latency_s": 0.65,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "0a628077f3ca",
+              "ee2a4e38a659",
+              "5d872f2ac16c",
+              "c14d3cc65188",
+              "9e6b505f7586"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.554,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 23,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-024",
+          "source_question_id": 24,
+          "category": "美食",
+          "paraphrase_type": "句式变换",
+          "question": "朝鲜族的米酒名字是什么？",
+          "original_question": "朝鲜族米酒叫什么？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "玛格丽",
+              "米酒",
+              "糯米"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "a46b3dc23cec",
+              "db60b4238473",
+              "9346522dc074",
+              "6e548844ab97",
+              "34f137e244cb"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "玛格丽",
+              "米酒",
+              "糯米"
+            ],
+            "latency_s": 0.67,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "a46b3dc23cec",
+              "db60b4238473",
+              "9346522dc074",
+              "6e548844ab97",
+              "34f137e244cb"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.581,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 24,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-025",
+          "source_question_id": 25,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "大酱汤跟海带汤相比有哪些不同？",
+          "original_question": "大酱汤和海带汤有什么区别？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "大酱汤",
+              "海带汤",
+              "豆腐"
+            ],
+            "latency_s": 0.024,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "2aabe6ed3071",
+              "db60b4238473",
+              "67b58d46415d",
+              "708cbeeed1a3",
+              "4fe4469a4346"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "大酱汤",
+              "海带汤",
+              "豆腐"
+            ],
+            "latency_s": 0.867,
+            "n_docs_returned": 13,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "2aabe6ed3071",
+              "db60b4238473",
+              "67b58d46415d",
+              "4fe4469a4346",
+              "6f15999f05ab"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.771,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 25,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-026",
+          "source_question_id": 26,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "朝鲜族包饭指的是什么？",
+          "original_question": "朝鲜族包饭是什么？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "包饭",
+              "生菜",
+              "烤肉"
+            ],
+            "latency_s": 0.024,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "db60b4238473",
+              "0408eff981bd",
+              "be48792b571f",
+              "67b58d46415d",
+              "9d6db80ed450"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "包饭",
+              "生菜",
+              "烤肉"
+            ],
+            "latency_s": 0.575,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "db60b4238473",
+              "0408eff981bd",
+              "be48792b571f",
+              "67b58d46415d",
+              "9d6db80ed450"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.486,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 26,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-027",
+          "source_question_id": 27,
+          "category": "美食",
+          "paraphrase_type": "口语化",
+          "question": "延吉早上吃早饭去哪家比较好？",
+          "original_question": "延吉早餐去哪里吃比较好？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "东方水上市场",
+              "米肠",
+              "打糕",
+              "泡菜"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "c6f6cfd25dd0",
+              "e51a220ecfbb",
+              "3fa7a17e4c46",
+              "60726893c0fc",
+              "395ade42a40a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "东方水上市场",
+              "米肠",
+              "打糕",
+              "泡菜"
+            ],
+            "latency_s": 1.262,
+            "n_docs_returned": 14,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "c6f6cfd25dd0",
+              "e51a220ecfbb",
+              "5435ce76248f",
+              "3fa7a17e4c46",
+              "c5e40f8196c9"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 1.167,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 27,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-028",
+          "source_question_id": 28,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "延吉有哪些不能错过的特色小吃？",
+          "original_question": "延吉有哪些必吃的特色小吃？",
+          "n_entities": 7,
+          "basic": {
+            "recall@1": 0.0,
+            "hit_entities@1": 0,
+            "total_entities": 7,
+            "recall@3": 0.4286,
+            "hit_entities@3": 3,
+            "recall@5": 0.5714,
+            "hit_entities@5": [
+              "冷面",
+              "米肠",
+              "打糕",
+              "苹果梨"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 0.5,
+            "first_hit_rank": 2,
+            "top5_doc_ids": [
+              "5435ce76248f",
+              "c14d3cc65188",
+              "e51a220ecfbb",
+              "c5e40f8196c9",
+              "395ade42a40a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.0,
+            "hit_entities@1": 0,
+            "total_entities": 7,
+            "recall@3": 0.5714,
+            "hit_entities@3": 4,
+            "recall@5": 0.5714,
+            "hit_entities@5": [
+              "冷面",
+              "米肠",
+              "打糕",
+              "苹果梨"
+            ],
+            "latency_s": 0.728,
+            "n_docs_returned": 16,
+            "mrr@5": 0.5,
+            "first_hit_rank": 2,
+            "top5_doc_ids": [
+              "5435ce76248f",
+              "c14d3cc65188",
+              "395ade42a40a",
+              "e51a220ecfbb",
+              "c5e40f8196c9"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.638,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 28,
+            "basic": {
+              "orig_recall@5": 0.5714,
+              "para_recall@5": 0.5714,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 0.5,
+              "para_mrr@5": 0.5,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.5714,
+              "para_recall@5": 0.5714,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 0.5,
+              "para_mrr@5": 0.5,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-029",
+          "source_question_id": 29,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "部队火锅是一种什么料理？",
+          "original_question": "部队火锅是什么？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "部队火锅",
+              "年糕",
+              "拉面",
+              "芝士"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "02f1d41a45c6",
+              "7e243b601151",
+              "b4aba07cdfb3",
+              "db60b4238473",
+              "2b02966570dc"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "部队火锅",
+              "年糕",
+              "拉面",
+              "芝士"
+            ],
+            "latency_s": 0.724,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "02f1d41a45c6",
+              "7e243b601151",
+              "b4aba07cdfb3",
+              "db60b4238473",
+              "2b02966570dc"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.634,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 29,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-030",
+          "source_question_id": 30,
+          "category": "美食",
+          "paraphrase_type": "同义替换",
+          "question": "朝鲜族的饮食风格有哪些特色？",
+          "original_question": "朝鲜族饮食有什么特点？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "朝鲜族",
+              "泡菜",
+              "大酱",
+              "烤肉"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "db60b4238473",
+              "67b58d46415d",
+              "0408eff981bd",
+              "9d6db80ed450",
+              "b27bf89b803a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "朝鲜族",
+              "泡菜",
+              "大酱",
+              "烤肉"
+            ],
+            "latency_s": 0.917,
+            "n_docs_returned": 10,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "db60b4238473",
+              "67b58d46415d",
+              "0408eff981bd",
+              "9d6db80ed450",
+              "6f15999f05ab"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.827,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 30,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-031",
+          "source_question_id": 31,
+          "category": "交通",
+          "paraphrase_type": "句式变换",
+          "question": "延吉有没有高铁站？站名是什么？",
+          "original_question": "延吉有高铁站吗？叫什么名字？",
+          "n_entities": 5,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉西站",
+              "长珲城际铁路",
+              "长春",
+              "珲春",
+              "图们北"
+            ],
+            "latency_s": 0.026,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "420d212d633e",
+              "d1f50cf8e248",
+              "e71479f67af1",
+              "f61c2c3def87",
+              "1b1a4916d106"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉西站",
+              "长珲城际铁路",
+              "长春",
+              "珲春",
+              "图们北"
+            ],
+            "latency_s": 0.458,
+            "n_docs_returned": 10,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "420d212d633e",
+              "d1f50cf8e248",
+              "e71479f67af1",
+              "f61c2c3def87",
+              "7f62dc1e27a0"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.37,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 31,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-032",
+          "source_question_id": 32,
+          "category": "交通",
+          "paraphrase_type": "语序调整",
+          "question": "延吉坐高铁去长春大约需要多长时间？",
+          "original_question": "从延吉坐高铁到长春大概多久？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.6667,
+            "hit_entities@1": 2,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉西站",
+              "长春",
+              "长珲城际铁路"
+            ],
+            "latency_s": 0.021,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "521cafdb0a4c",
+              "e71479f67af1",
+              "420d212d633e",
+              "f61c2c3def87",
+              "d1f50cf8e248"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.6667,
+            "hit_entities@1": 2,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉西站",
+              "长春",
+              "长珲城际铁路"
+            ],
+            "latency_s": 0.719,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "521cafdb0a4c",
+              "e71479f67af1",
+              "420d212d633e",
+              "f61c2c3def87",
+              "d1f50cf8e248"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.633,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 32,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-033",
+          "source_question_id": 33,
+          "category": "交通",
+          "paraphrase_type": "句式变换",
+          "question": "从延吉去图们用什么方式最方便？",
+          "original_question": "延吉到图们怎么去最方便？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.6667,
+            "hit_entities@1": 2,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "图们北",
+              "图们口岸",
+              "延吉西站"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d1f50cf8e248",
+              "60726893c0fc",
+              "463165022953",
+              "73cd0de88124",
+              "395ade42a40a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.6667,
+            "hit_entities@1": 2,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "图们北",
+              "图们口岸",
+              "延吉西站"
+            ],
+            "latency_s": 0.623,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d1f50cf8e248",
+              "463165022953",
+              "60726893c0fc",
+              "420d212d633e",
+              "e71479f67af1"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.535,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 33,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-034",
+          "source_question_id": 34,
+          "category": "交通",
+          "paraphrase_type": "同义替换",
+          "question": "从延吉前往珲春该怎么走？",
+          "original_question": "延吉到珲春怎么去？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "珲春站",
+              "防川景区",
+              "延吉西站"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "e71479f67af1",
+              "f61c2c3def87",
+              "420d212d633e",
+              "521cafdb0a4c",
+              "ce3a1db41b04"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "珲春站",
+              "防川景区",
+              "延吉西站"
+            ],
+            "latency_s": 0.668,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "e71479f67af1",
+              "420d212d633e",
+              "f61c2c3def87",
+              "521cafdb0a4c",
+              "ce3a1db41b04"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.576,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 34,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-035",
+          "source_question_id": 35,
+          "category": "交通",
+          "paraphrase_type": "口语化",
+          "question": "延吉的机场叫什么名字？距离市区远不远？",
+          "original_question": "延吉机场叫什么？离市区远吗？",
+          "n_entities": 2,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉朝阳川国际机场",
+              "延吉"
+            ],
+            "latency_s": 0.021,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "03b983e23c0b",
+              "420d212d633e",
+              "463165022953",
+              "e71479f67af1",
+              "f61c2c3def87"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉朝阳川国际机场",
+              "延吉"
+            ],
+            "latency_s": 0.907,
+            "n_docs_returned": 13,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "03b983e23c0b",
+              "420d212d633e",
+              "463165022953",
+              "60726893c0fc",
+              "7f62dc1e27a0"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.824,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 35,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-036",
+          "source_question_id": 36,
+          "category": "交通",
+          "paraphrase_type": "同义替换",
+          "question": "延吉市区的交通出行便利吗？",
+          "original_question": "延吉市内交通方便吗？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉",
+              "公交",
+              "出租车",
+              "网约车"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "463165022953",
+              "73cd0de88124",
+              "03b983e23c0b",
+              "60726893c0fc",
+              "395ade42a40a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉",
+              "公交",
+              "出租车",
+              "网约车"
+            ],
+            "latency_s": 0.646,
+            "n_docs_returned": 15,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "463165022953",
+              "73cd0de88124",
+              "ab7442166abc",
+              "60726893c0fc",
+              "395ade42a40a"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.561,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 36,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-037",
+          "source_question_id": 37,
+          "category": "交通",
+          "paraphrase_type": "同义替换",
+          "question": "延吉到长白山北坡的行程怎么规划比较合适？",
+          "original_question": "从延吉去长白山北坡怎么安排合理？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "长白山北坡",
+              "包车",
+              "二道白河"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "39e37ee62123",
+              "4f406310ca33",
+              "ce3a1db41b04",
+              "2098895b6a1a",
+              "24573294d60d"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "长白山北坡",
+              "包车",
+              "二道白河"
+            ],
+            "latency_s": 0.603,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "39e37ee62123",
+              "4f406310ca33",
+              "ce3a1db41b04",
+              "2098895b6a1a",
+              "24573294d60d"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.517,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 37,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-038",
+          "source_question_id": 38,
+          "category": "交通",
+          "paraphrase_type": "口语化",
+          "question": "延吉离防川景区远不远？应该怎么前往？",
+          "original_question": "延吉到防川景区距离远吗？怎么去？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "防川景区",
+              "珲春",
+              "延吉"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "f61c2c3def87",
+              "e71479f67af1",
+              "24573294d60d",
+              "d74040c72db2",
+              "d5888bf0d1a4"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "防川景区",
+              "珲春",
+              "延吉"
+            ],
+            "latency_s": 0.664,
+            "n_docs_returned": 13,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "f61c2c3def87",
+              "e71479f67af1",
+              "24573294d60d",
+              "d74040c72db2",
+              "03b983e23c0b"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.571,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 38,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-039",
+          "source_question_id": 39,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "前往图们、防川这类边境景点需要携带哪些证件？",
+          "original_question": "去图们、防川等边境景点要带什么证件？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 0.5,
+            "hit_entities@1": 2,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "图们口岸",
+              "防川景区",
+              "身份证",
+              "边境"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ad620d233cf6",
+              "d5888bf0d1a4",
+              "1164208302fc",
+              "d74040c72db2",
+              "57574c0d1648"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.5,
+            "hit_entities@1": 2,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "图们口岸",
+              "防川景区",
+              "身份证",
+              "边境"
+            ],
+            "latency_s": 0.662,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ad620d233cf6",
+              "d5888bf0d1a4",
+              "1164208302fc",
+              "d74040c72db2",
+              "57574c0d1648"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.568,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 39,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-040",
+          "source_question_id": 40,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "延吉本地居民主要使用哪种语言？",
+          "original_question": "延吉当地人主要说什么语言？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉",
+              "朝鲜语",
+              "普通话"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "34f137e244cb",
+              "7f62dc1e27a0",
+              "73cd0de88124",
+              "059d452bbf4c",
+              "60726893c0fc"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉",
+              "朝鲜语",
+              "普通话"
+            ],
+            "latency_s": 0.647,
+            "n_docs_returned": 14,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "34f137e244cb",
+              "7f62dc1e27a0",
+              "059d452bbf4c",
+              "73cd0de88124",
+              "60726893c0fc"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.558,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 40,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-041",
+          "source_question_id": 41,
+          "category": "实用文化",
+          "paraphrase_type": "句式变换",
+          "question": "想在朝鲜族民俗园拍写真该怎么安排？",
+          "original_question": "在朝鲜族民俗园拍写真怎么安排？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 0.6667,
+            "hit_entities@1": 2,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "中国朝鲜族民俗园",
+              "朝鲜族服饰",
+              "写真"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "e722df8ffc98",
+              "d6d7d35fc62f",
+              "4d7bbe32bddd",
+              "8552ea59dfe9",
+              "4b59bac400f5"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.6667,
+            "hit_entities@1": 2,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "中国朝鲜族民俗园",
+              "朝鲜族服饰",
+              "写真"
+            ],
+            "latency_s": 0.573,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "e722df8ffc98",
+              "d6d7d35fc62f",
+              "4d7bbe32bddd",
+              "8552ea59dfe9",
+              "4b59bac400f5"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.481,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 41,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-042",
+          "source_question_id": 42,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "延边有哪些具有代表性的非物质文化遗产和民俗演出？",
+          "original_question": "延边有哪些代表性的非遗和民俗表演？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "象帽舞",
+              "农乐舞",
+              "长鼓",
+              "延边博物馆"
+            ],
+            "latency_s": 0.023,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "df9729a279a0",
+              "5f0233253841",
+              "1b1a4916d106",
+              "60fd781d671d",
+              "68e8311cceeb"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "象帽舞",
+              "农乐舞",
+              "长鼓",
+              "延边博物馆"
+            ],
+            "latency_s": 1.214,
+            "n_docs_returned": 18,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "df9729a279a0",
+              "5f0233253841",
+              "1b1a4916d106",
+              "60fd781d671d",
+              "ffecaafe9b86"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 1.123,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 42,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-043",
+          "source_question_id": 43,
+          "category": "实用文化",
+          "paraphrase_type": "句式变换",
+          "question": "去延吉游玩住哪个区域更方便？",
+          "original_question": "延吉旅游住在哪里比较方便？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延边大学",
+              "大学城",
+              "延吉西站"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "60726893c0fc",
+              "463165022953",
+              "73cd0de88124",
+              "395ade42a40a",
+              "24573294d60d"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延边大学",
+              "大学城",
+              "延吉西站"
+            ],
+            "latency_s": 0.508,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "60726893c0fc",
+              "463165022953",
+              "395ade42a40a",
+              "73cd0de88124",
+              "24573294d60d"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.419,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 43,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-044",
+          "source_question_id": 44,
+          "category": "实用文化",
+          "paraphrase_type": "句式变换",
+          "question": "在延吉购买伴手礼适合去什么地方？",
+          "original_question": "延吉买伴手礼去哪里？",
+          "n_entities": 5,
+          "basic": {
+            "recall@1": 0.8,
+            "hit_entities@1": 4,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "西市场",
+              "东方水上市场",
+              "辣白菜",
+              "苹果梨",
+              "米肠"
+            ],
+            "latency_s": 0.021,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "c14d3cc65188",
+              "53210678ec7f",
+              "c5e40f8196c9",
+              "60726893c0fc",
+              "395ade42a40a"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.8,
+            "hit_entities@1": 4,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "西市场",
+              "东方水上市场",
+              "辣白菜",
+              "苹果梨",
+              "米肠"
+            ],
+            "latency_s": 1.066,
+            "n_docs_returned": 17,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "c14d3cc65188",
+              "53210678ec7f",
+              "c5e40f8196c9",
+              "c9e0d0f0fcd4",
+              "60726893c0fc"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.98,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 44,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-045",
+          "source_question_id": 45,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "延吉冬季有哪些值得玩的项目？",
+          "original_question": "延吉冬天有什么好玩的？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 0.5,
+            "hit_entities@1": 2,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "梦都美",
+              "滑雪",
+              "温泉",
+              "参鸡汤"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "5d872f2ac16c",
+              "bbd589d222c8",
+              "395ade42a40a",
+              "88b3d8245e51",
+              "147e86b3c635"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "梦都美",
+              "滑雪",
+              "温泉",
+              "参鸡汤"
+            ],
+            "latency_s": 0.942,
+            "n_docs_returned": 15,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "bbd589d222c8",
+              "5d872f2ac16c",
+              "88b3d8245e51",
+              "395ade42a40a",
+              "147e86b3c635"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.852,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 45,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 0.5,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.5
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-046",
+          "source_question_id": 46,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "去延吉旅游规划几天行程比较妥当？",
+          "original_question": "延吉旅游安排几天比较合适？",
+          "n_entities": 4,
+          "basic": {
+            "recall@1": 0.25,
+            "hit_entities@1": 1,
+            "total_entities": 4,
+            "recall@3": 0.25,
+            "hit_entities@3": 1,
+            "recall@5": 0.75,
+            "hit_entities@5": [
+              "图们口岸",
+              "防川景区",
+              "长白山北坡"
+            ],
+            "latency_s": 0.022,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ce3a1db41b04",
+              "60726893c0fc",
+              "7f62dc1e27a0",
+              "e71479f67af1",
+              "24573294d60d"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.25,
+            "hit_entities@1": 1,
+            "total_entities": 4,
+            "recall@3": 0.5,
+            "hit_entities@3": 2,
+            "recall@5": 0.5,
+            "hit_entities@5": [
+              "防川景区",
+              "长白山北坡"
+            ],
+            "latency_s": 0.465,
+            "n_docs_returned": 11,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "ce3a1db41b04",
+              "60726893c0fc",
+              "e71479f67af1",
+              "395ade42a40a",
+              "7f62dc1e27a0"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.374,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 46,
+            "basic": {
+              "orig_recall@5": 0.5,
+              "para_recall@5": 0.75,
+              "delta_recall@5": 0.25,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.5,
+              "para_recall@5": 0.5,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-047",
+          "source_question_id": 47,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "朝鲜族的服饰具备哪些特征？",
+          "original_question": "朝鲜族服饰有什么特点？",
+          "n_entities": 2,
+          "basic": {
+            "recall@1": 0.5,
+            "hit_entities@1": 1,
+            "total_entities": 2,
+            "recall@3": 0.5,
+            "hit_entities@3": 1,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "朝鲜族服饰",
+              "民俗园"
+            ],
+            "latency_s": 0.02,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "b27bf89b803a",
+              "db60b4238473",
+              "34f137e244cb",
+              "e722df8ffc98",
+              "d6d7d35fc62f"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.5,
+            "hit_entities@1": 1,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "朝鲜族服饰",
+              "民俗园"
+            ],
+            "latency_s": 0.74,
+            "n_docs_returned": 10,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "b27bf89b803a",
+              "db60b4238473",
+              "e722df8ffc98",
+              "34f137e244cb",
+              "d6d7d35fc62f"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.654,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 47,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-048",
+          "source_question_id": 48,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "延吉的天气气候有哪些特征？",
+          "original_question": "延吉的气候有什么特点？",
+          "n_entities": 2,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉",
+              "气候"
+            ],
+            "latency_s": 0.021,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "73cd0de88124",
+              "24573294d60d",
+              "463165022953",
+              "7f62dc1e27a0",
+              "5d872f2ac16c"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "延吉",
+              "气候"
+            ],
+            "latency_s": 0.549,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "73cd0de88124",
+              "24573294d60d",
+              "7f62dc1e27a0",
+              "463165022953",
+              "395ade42a40a"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.461,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 48,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-049",
+          "source_question_id": 49,
+          "category": "实用文化",
+          "paraphrase_type": "句式变换",
+          "question": "长白山与图们是否可以放在同一天游览？",
+          "original_question": "长白山和图们能安排在同一天吗？",
+          "n_entities": 2,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "长白山北坡",
+              "图们口岸"
+            ],
+            "latency_s": 0.025,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "2098895b6a1a",
+              "4f406310ca33",
+              "39e37ee62123",
+              "ce3a1db41b04",
+              "ca6c0872a1a5"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 2,
+            "total_entities": 2,
+            "recall@3": 1.0,
+            "hit_entities@3": 2,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "长白山北坡",
+              "图们口岸"
+            ],
+            "latency_s": 0.608,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "2098895b6a1a",
+              "4f406310ca33",
+              "39e37ee62123",
+              "ce3a1db41b04",
+              "ca6c0872a1a5"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.519,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 49,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-050",
+          "source_question_id": 50,
+          "category": "实用文化",
+          "paraphrase_type": "同义替换",
+          "question": "延吉有哪些适合带孩子游玩的景点？",
+          "original_question": "延吉有哪些适合亲子游玩的景点？",
+          "n_entities": 5,
+          "basic": {
+            "recall@1": 0.8,
+            "hit_entities@1": 4,
+            "total_entities": 5,
+            "recall@3": 0.8,
+            "hit_entities@3": 4,
+            "recall@5": 0.8,
+            "hit_entities@5": [
+              "延吉公园",
+              "中国朝鲜族民俗园",
+              "梦都美",
+              "延边博物馆"
+            ],
+            "latency_s": 0.019,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "67dfc14403b7",
+              "60726893c0fc",
+              "24573294d60d",
+              "54e09997307b",
+              "03b9fb6509ab"
+            ]
+          },
+          "rrf": {
+            "recall@1": 0.8,
+            "hit_entities@1": 4,
+            "total_entities": 5,
+            "recall@3": 0.8,
+            "hit_entities@3": 4,
+            "recall@5": 0.8,
+            "hit_entities@5": [
+              "延吉公园",
+              "中国朝鲜族民俗园",
+              "梦都美",
+              "延边博物馆"
+            ],
+            "latency_s": 0.856,
+            "n_docs_returned": 12,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "67dfc14403b7",
+              "60726893c0fc",
+              "24573294d60d",
+              "54e09997307b",
+              "c9e0d0f0fcd4"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.765,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 50,
+            "basic": {
+              "orig_recall@5": 0.8,
+              "para_recall@5": 0.8,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 0.8,
+              "para_recall@5": 0.8,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        }
+      ]
+    },
+    "coref": {
+      "dataset": {
+        "path": "/app/eval_bench/coref_generalization_dataset.json",
+        "n_total": 28,
+        "n_used": 28,
+        "version": "2026-12-17-v1-gen",
+        "sha256": "116fc4f3f94c9a4e69fecf7d4ef5b324f30150485c632940616a1a7e8a41470f"
+      },
+      "metrics_definition": {
+        "trigger_precision": "TP/(TP+FP)",
+        "trigger_recall": "TP/(TP+FN)",
+        "trigger_accuracy": "(TP+TN)/N",
+        "rewrite_correct": "正例：实际触发且返回值改变且 expected_keywords 全命中；负例：未触发且返回原句（与 eval_coref_compare.py 一致）",
+        "fallback_rate": "实际触发但返回原句条数/实际触发条数",
+        "latency_s": "单次 rewrite_query wall-clock 秒数"
+      },
+      "aggregate": {
+        "n_total": 28,
+        "n_positive": 21,
+        "n_negative": 7,
+        "trigger": {
+          "actual_trigger_count": 22,
+          "expected_trigger_count": 21,
+          "TP": 21,
+          "FP": 1,
+          "FN": 0,
+          "TN": 6,
+          "trigger_precision": 95.45,
+          "trigger_recall": 100.0,
+          "trigger_accuracy": 96.43
+        },
+        "positive": {
+          "correct": 21,
+          "correct_rate": 100.0,
+          "changed": 21,
+          "changed_rate": 100.0,
+          "fallback": 0,
+          "fallback_rate_among_triggered": 0.0,
+          "mean_keyword_coverage": 1.0
+        },
+        "negative": {
+          "correct": 6,
+          "correct_rate": 85.71,
+          "false_trigger": 1
+        },
+        "latency": {
+          "mean_all_s": 0.4011,
+          "mean_triggered_s": 0.5105,
+          "mean_fallback_s": null,
+          "max_s": 1.729,
+          "total_s": 11.231
+        },
+        "by_category": {
+          "代词指代": {
+            "n": 8,
+            "expected_trigger": 8,
+            "actual_trigger": 8,
+            "correct": 8,
+            "correct_rate": 100.0
+          },
+          "承接追问": {
+            "n": 3,
+            "expected_trigger": 3,
+            "actual_trigger": 3,
+            "correct": 3,
+            "correct_rate": 100.0
+          },
+          "省略": {
+            "n": 6,
+            "expected_trigger": 6,
+            "actual_trigger": 6,
+            "correct": 6,
+            "correct_rate": 100.0
+          },
+          "负例-完整句": {
+            "n": 5,
+            "expected_trigger": 0,
+            "actual_trigger": 1,
+            "correct": 4,
+            "correct_rate": 80.0
+          },
+          "负例-无历史": {
+            "n": 2,
+            "expected_trigger": 0,
+            "actual_trigger": 0,
+            "correct": 2,
+            "correct_rate": 100.0
+          },
+          "跨句指代": {
+            "n": 4,
+            "expected_trigger": 4,
+            "actual_trigger": 4,
+            "correct": 4,
+            "correct_rate": 100.0
+          }
+        },
+        "chat_aux": null
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": 1,
+          "category": "代词指代",
+          "query": "那他的人均多少钱？",
+          "expected_trigger": true,
+          "expected_resolved": "服务大楼的冷面人均多少钱？",
+          "expected_keywords": [
+            "服务大楼",
+            "冷面",
+            "人均"
+          ],
+          "note": "与 demo/test_coref.py 同款场景，代词“他”指代上文店铺/食物。",
+          "actual_trigger": true,
+          "rewritten": "服务大楼冷面的人均多少钱？",
+          "latency_s": 0.761,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：那他的人均多少钱？\n🔗 [指代消解] 改写：服务大楼冷面的人均多少钱？\n",
+          "keyword_hit": [
+            "服务大楼",
+            "冷面",
+            "人均"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 2,
+          "category": "代词指代",
+          "query": "它的开放时间是几点？",
+          "expected_trigger": true,
+          "expected_resolved": "中国朝鲜族民俗园的开放时间是几点？",
+          "expected_keywords": [
+            "中国朝鲜族民俗园",
+            "开放时间"
+          ],
+          "note": "代词“它”指代景区。",
+          "actual_trigger": true,
+          "rewritten": "中国朝鲜族民俗园的开放时间是几点？",
+          "latency_s": 0.41,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它的开放时间是几点？\n🔗 [指代消解] 改写：中国朝鲜族民俗园的开放时间是几点？\n",
+          "keyword_hit": [
+            "中国朝鲜族民俗园",
+            "开放时间"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 3,
+          "category": "代词指代",
+          "query": "这家店人均消费多少？",
+          "expected_trigger": true,
+          "expected_resolved": "丰茂烤串（延吉总店）人均消费多少？",
+          "expected_keywords": [
+            "丰茂烤串",
+            "人均"
+          ],
+          "note": "“这家店”为近指代词，历史中出现具体店名。",
+          "actual_trigger": true,
+          "rewritten": "丰茂烤串（延吉总店）人均消费多少？",
+          "latency_s": 0.418,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：这家店人均消费多少？\n🔗 [指代消解] 改写：丰茂烤串（延吉总店）人均消费多少？\n",
+          "keyword_hit": [
+            "丰茂烤串",
+            "人均"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 4,
+          "category": "代词指代",
+          "query": "那里爬山需要多长时间？",
+          "expected_trigger": true,
+          "expected_resolved": "帽儿山国家森林公园爬山需要多长时间？",
+          "expected_keywords": [
+            "帽儿山",
+            "爬山"
+          ],
+          "note": "处所代词“那里”。",
+          "actual_trigger": true,
+          "rewritten": "去帽儿山国家森林公园爬山需要多长时间？",
+          "latency_s": 0.285,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：那里爬山需要多长时间？\n🔗 [指代消解] 改写：去帽儿山国家森林公园爬山需要多长时间？\n",
+          "keyword_hit": [
+            "帽儿山",
+            "爬山"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 5,
+          "category": "省略",
+          "query": "打车大概多少钱？",
+          "expected_trigger": true,
+          "expected_resolved": "延吉西站到市区打车大概多少钱？",
+          "expected_keywords": [
+            "延吉西站",
+            "打车",
+            "多少钱"
+          ],
+          "note": "主语/起终点省略，承接上一轮交通话题。",
+          "actual_trigger": true,
+          "rewritten": "延吉西站打车到延吉市区大概多少钱？",
+          "latency_s": 0.379,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：打车大概多少钱？\n🔗 [指代消解] 改写：延吉西站打车到延吉市区大概多少钱？\n",
+          "keyword_hit": [
+            "延吉西站",
+            "打车",
+            "多少钱"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 6,
+          "category": "省略",
+          "query": "学生票呢？",
+          "expected_trigger": true,
+          "expected_resolved": "长白山北坡景区学生票多少钱？",
+          "expected_keywords": [
+            "长白山北坡",
+            "学生票"
+          ],
+          "note": "极简承接短句“学生票呢？”，依赖上文景区与票价话题。",
+          "actual_trigger": true,
+          "rewritten": "长白山北坡景区学生票多少钱？",
+          "latency_s": 0.39,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：学生票呢？\n🔗 [指代消解] 改写：长白山北坡景区学生票多少钱？\n",
+          "keyword_hit": [
+            "长白山北坡",
+            "学生票"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 7,
+          "category": "承接追问",
+          "query": "具体地址在哪？",
+          "expected_trigger": true,
+          "expected_resolved": "延边大学附近推荐美食的具体地址在哪？",
+          "expected_keywords": [
+            "延边大学",
+            "地址"
+          ],
+          "note": "承接追问地址，句中无实体。",
+          "actual_trigger": true,
+          "rewritten": "延边大学附近冷面、烤肉、米肠、部队火锅等美食的具体地址在哪？",
+          "latency_s": 0.383,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：具体地址在哪？\n🔗 [指代消解] 改写：延边大学附近冷面、烤肉、米肠、部队火锅等美食的具体地址在哪？\n",
+          "keyword_hit": [
+            "延边大学",
+            "地址"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 8,
+          "category": "承接追问",
+          "query": "人均呢？",
+          "expected_trigger": true,
+          "expected_resolved": "丰茂烤串人均多少？",
+          "expected_keywords": [
+            "丰茂烤串",
+            "人均"
+          ],
+          "note": "“人均呢”为典型省略承接，模型可任选上文首推店，关键词以首推店为准。",
+          "actual_trigger": true,
+          "rewritten": "丰茂烤串（延吉总店）和东方烤肉的人均消费是多少？",
+          "latency_s": 0.396,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：人均呢？\n🔗 [指代消解] 改写：丰茂烤串（延吉总店）和东方烤肉的人均消费是多少？\n",
+          "keyword_hit": [
+            "丰茂烤串",
+            "人均"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 9,
+          "category": "跨句指代",
+          "query": "它的门票怎么买？",
+          "expected_trigger": true,
+          "expected_resolved": "长白山北坡景区门票怎么买？",
+          "expected_keywords": [
+            "长白山北坡",
+            "门票"
+          ],
+          "note": "历史超过 2 轮，指代对象在更早的用户句中。",
+          "actual_trigger": true,
+          "rewritten": "长白山北坡的门票怎么买？",
+          "latency_s": 0.244,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它的门票怎么买？\n🔗 [指代消解] 改写：长白山北坡的门票怎么买？\n",
+          "keyword_hit": [
+            "长白山北坡",
+            "门票"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 10,
+          "category": "跨句指代",
+          "query": "它附近有什么吃饭的地方？",
+          "expected_trigger": true,
+          "expected_resolved": "中国朝鲜族民俗园附近有什么吃饭的地方？",
+          "expected_keywords": [
+            "民俗园",
+            "吃饭"
+          ],
+          "note": "多轮后“它”指代最近讨论的民俗园。",
+          "actual_trigger": true,
+          "rewritten": "中国朝鲜族民俗园附近有什么吃饭的地方？",
+          "latency_s": 0.308,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它附近有什么吃饭的地方？\n🔗 [指代消解] 改写：中国朝鲜族民俗园附近有什么吃饭的地方？\n",
+          "keyword_hit": [
+            "民俗园",
+            "吃饭"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 11,
+          "category": "代词指代",
+          "query": "该馆周一开放吗？",
+          "expected_trigger": true,
+          "expected_resolved": "延吉博物馆周一开放吗？",
+          "expected_keywords": [
+            "延吉博物馆",
+            "周一"
+          ],
+          "note": "书面指示代词“该馆”，命中 _ANAPHORA_RE 的“该”。",
+          "actual_trigger": true,
+          "rewritten": "延吉博物馆周一开放吗？",
+          "latency_s": 1.089,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：该馆周一开放吗？\n🔗 [指代消解] 改写：延吉博物馆周一开放吗？\n",
+          "keyword_hit": [
+            "延吉博物馆",
+            "周一"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 12,
+          "category": "省略",
+          "query": "大概多久能到？",
+          "expected_trigger": true,
+          "expected_resolved": "从延吉到长白山北坡坐车大概多久能到？",
+          "expected_keywords": [
+            "延吉",
+            "长白山北坡",
+            "多久"
+          ],
+          "note": "省略承接，问句无主语与路线实体。",
+          "actual_trigger": true,
+          "rewritten": "从延吉到长白山北坡大概多久能到？",
+          "latency_s": 0.367,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：大概多久能到？\n🔗 [指代消解] 改写：从延吉到长白山北坡大概多久能到？\n",
+          "keyword_hit": [
+            "延吉",
+            "长白山北坡",
+            "多久"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 13,
+          "category": "负例-完整句",
+          "query": "延吉市服务大楼冷面的营业时间是几点？",
+          "expected_trigger": false,
+          "expected_resolved": "延吉市服务大楼冷面的营业时间是几点？",
+          "expected_keywords": [
+            "服务大楼",
+            "冷面",
+            "营业时间"
+          ],
+          "note": "负例：含完整实体且未命中指代正则，needs_rewrite 应为 False。",
+          "actual_trigger": false,
+          "rewritten": "延吉市服务大楼冷面的营业时间是几点？",
+          "latency_s": 0.0,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "服务大楼",
+            "冷面",
+            "营业时间"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": false,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 14,
+          "category": "负例-完整句",
+          "query": "延吉西站到帽儿山国家森林公园的距离",
+          "expected_trigger": false,
+          "expected_resolved": "延吉西站到帽儿山国家森林公园的距离",
+          "expected_keywords": [
+            "延吉西站",
+            "帽儿山"
+          ],
+          "note": "负例：刻意避开“多少/在哪/呢”等触发词，且长度超过短句阈值。",
+          "actual_trigger": false,
+          "rewritten": "延吉西站到帽儿山国家森林公园的距离",
+          "latency_s": 0.0,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "延吉西站",
+            "帽儿山"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": false,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 15,
+          "category": "负例-完整句",
+          "query": "中国朝鲜族民俗园门票政策",
+          "expected_trigger": false,
+          "expected_resolved": "中国朝鲜族民俗园门票政策",
+          "expected_keywords": [
+            "中国朝鲜族民俗园",
+            "门票"
+          ],
+          "note": "负例：长度≤14 但命中 _COMPLETE_HINT_RE（民俗园），不触发短句承接。",
+          "actual_trigger": false,
+          "rewritten": "中国朝鲜族民俗园门票政策",
+          "latency_s": 0.0,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "中国朝鲜族民俗园",
+            "门票"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": false,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 16,
+          "category": "负例-无历史",
+          "query": "那他的人均多少钱？",
+          "expected_trigger": false,
+          "expected_resolved": "那他的人均多少钱？",
+          "expected_keywords": [
+            "人均"
+          ],
+          "note": "负例：history 为空，历史门控拦截，避免无上文误改写。",
+          "actual_trigger": false,
+          "rewritten": "那他的人均多少钱？",
+          "latency_s": 0.0,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "人均"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": false,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 17,
+          "category": "代词指代",
+          "query": "它离延吉市区有多远？",
+          "expected_trigger": true,
+          "expected_resolved": "图们口岸景区离延吉市区有多远？",
+          "expected_keywords": [
+            "图们口岸",
+            "延吉",
+            "多远"
+          ],
+          "note": "新增泛化：代词“它”指代上一轮景区，距离类追问。",
+          "actual_trigger": true,
+          "rewritten": "图们口岸景区离延吉市区有多远？",
+          "latency_s": 0.387,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它离延吉市区有多远？\n🔗 [指代消解] 改写：图们口岸景区离延吉市区有多远？\n",
+          "keyword_hit": [
+            "图们口岸",
+            "延吉",
+            "多远"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 18,
+          "category": "代词指代",
+          "query": "该景区门票多少钱？",
+          "expected_trigger": true,
+          "expected_resolved": "防川景区门票多少钱？",
+          "expected_keywords": [
+            "防川景区",
+            "门票"
+          ],
+          "note": "新增泛化：书面指示代词“该景区”，与原 id11“该馆”同模式但换实体。",
+          "actual_trigger": true,
+          "rewritten": "防川景区门票多少钱？",
+          "latency_s": 0.241,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：该景区门票多少钱？\n🔗 [指代消解] 改写：防川景区门票多少钱？\n",
+          "keyword_hit": [
+            "防川景区",
+            "门票"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 19,
+          "category": "省略",
+          "query": "那车票好买吗？",
+          "expected_trigger": true,
+          "expected_resolved": "延吉到珲春的车票好买吗？",
+          "expected_keywords": [
+            "延吉",
+            "珲春",
+            "车票"
+          ],
+          "note": "新增泛化：“那”承接 + 省略起终点，追问购票难度。",
+          "actual_trigger": true,
+          "rewritten": "延吉到珲春的高铁车票好买吗？",
+          "latency_s": 0.449,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：那车票好买吗？\n🔗 [指代消解] 改写：延吉到珲春的高铁车票好买吗？\n",
+          "keyword_hit": [
+            "延吉",
+            "珲春",
+            "车票"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 20,
+          "category": "省略",
+          "query": "具体在哪个位置？",
+          "expected_trigger": true,
+          "expected_resolved": "延吉卖米肠的地方具体在哪个位置？",
+          "expected_keywords": [
+            "米肠",
+            "位置"
+          ],
+          "note": "新增泛化：句中无实体，模型可补“米肠”或具体市场，关键词只要求米肠+位置。",
+          "actual_trigger": true,
+          "rewritten": "延吉东方水上市场与西市场一带的米肠摊具体在哪个位置？",
+          "latency_s": 1.729,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：具体在哪个位置？\n🔗 [指代消解] 改写：延吉东方水上市场与西市场一带的米肠摊具体在哪个位置？\n",
+          "keyword_hit": [
+            "米肠",
+            "位置"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 21,
+          "category": "承接追问",
+          "query": "那需要提前排队吗？",
+          "expected_trigger": true,
+          "expected_resolved": "丰茂烤串（延吉总店）需要提前排队吗？",
+          "expected_keywords": [
+            "丰茂烤串",
+            "排队"
+          ],
+          "note": "新增泛化：assistant 明确首推单一店名以降低指代歧义；若模型改指东方烤肉则按关键词判错并如实记录。",
+          "actual_trigger": true,
+          "rewritten": "丰茂烤串（延吉总店）和东方烤肉需要提前排队吗？",
+          "latency_s": 0.382,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：那需要提前排队吗？\n🔗 [指代消解] 改写：丰茂烤串（延吉总店）和东方烤肉需要提前排队吗？\n",
+          "keyword_hit": [
+            "丰茂烤串",
+            "排队"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 22,
+          "category": "跨句指代",
+          "query": "它的温泉是室内的吗？",
+          "expected_trigger": true,
+          "expected_resolved": "梦都美民俗旅游度假村的温泉是室内的吗？",
+          "expected_keywords": [
+            "梦都美",
+            "温泉"
+          ],
+          "note": "新增泛化：4 轮历史，指代对象出现在第 1 轮 user 句。",
+          "actual_trigger": true,
+          "rewritten": "梦都美民俗旅游度假村的温泉是室内的吗？",
+          "latency_s": 0.286,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它的温泉是室内的吗？\n🔗 [指代消解] 改写：梦都美民俗旅游度假村的温泉是室内的吗？\n",
+          "keyword_hit": [
+            "梦都美",
+            "温泉"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 23,
+          "category": "跨句指代",
+          "query": "它每周几闭馆？",
+          "expected_trigger": true,
+          "expected_resolved": "延边博物馆每周几闭馆？",
+          "expected_keywords": [
+            "延边博物馆",
+            "闭馆"
+          ],
+          "note": "新增泛化：4 轮历史，追问开放时间细节。",
+          "actual_trigger": true,
+          "rewritten": "延边博物馆每周几闭馆？",
+          "latency_s": 1.027,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它每周几闭馆？\n🔗 [指代消解] 改写：延边博物馆每周几闭馆？\n",
+          "keyword_hit": [
+            "延边博物馆",
+            "闭馆"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 24,
+          "category": "代词指代",
+          "query": "这家市场几点关门？",
+          "expected_trigger": true,
+          "expected_resolved": "西市场几点关门？",
+          "expected_keywords": [
+            "西市场",
+            "关门"
+          ],
+          "note": "新增泛化：近指“这家市场”，历史含具体市场名。",
+          "actual_trigger": true,
+          "rewritten": "延吉西市场几点关门？",
+          "latency_s": 0.247,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：这家市场几点关门？\n🔗 [指代消解] 改写：延吉西市场几点关门？\n",
+          "keyword_hit": [
+            "西市场",
+            "关门"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 25,
+          "category": "省略",
+          "query": "秋天去人多吗？",
+          "expected_trigger": true,
+          "expected_resolved": "帽儿山国家森林公园秋天去人多吗？",
+          "expected_keywords": [
+            "帽儿山",
+            "秋天"
+          ],
+          "note": "新增泛化：句中含时间词“秋天”但缺主语，仍需触发改写。",
+          "actual_trigger": true,
+          "rewritten": "秋天去帽儿山国家森林公园人多吗？",
+          "latency_s": 0.464,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：秋天去人多吗？\n🔗 [指代消解] 改写：秋天去帽儿山国家森林公园人多吗？\n",
+          "keyword_hit": [
+            "帽儿山",
+            "秋天"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 26,
+          "category": "负例-完整句",
+          "query": "延吉西站到长白山北坡的高铁班次时刻表",
+          "expected_trigger": false,
+          "expected_resolved": "延吉西站到长白山北坡的高铁班次时刻表",
+          "expected_keywords": [
+            "延吉西站",
+            "长白山北坡"
+          ],
+          "note": "新增负例：刻意用名词短语与“时刻表”收尾，避开触发词。",
+          "actual_trigger": false,
+          "rewritten": "延吉西站到长白山北坡的高铁班次时刻表",
+          "latency_s": 0.0,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "延吉西站",
+            "长白山北坡"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": false,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 27,
+          "category": "负例-完整句",
+          "query": "中国朝鲜族民俗园的朝鲜族服饰租赁价格是多少？",
+          "expected_trigger": false,
+          "expected_resolved": "中国朝鲜族民俗园的朝鲜族服饰租赁价格是多少？",
+          "expected_keywords": [
+            "中国朝鲜族民俗园",
+            "服饰"
+          ],
+          "note": "新增负例：完整长句，虽承接上文话题但主体自足。",
+          "actual_trigger": true,
+          "rewritten": "中国朝鲜族民俗园的朝鲜族服饰租赁价格是多少？",
+          "latency_s": 0.589,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "中国朝鲜族民俗园",
+            "服饰"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": false,
+          "changed": false,
+          "correct": false,
+          "fallback_reason": null
+        },
+        {
+          "id": 28,
+          "category": "负例-无历史",
+          "query": "那个地方的门票多少钱？",
+          "expected_trigger": false,
+          "expected_resolved": "那个地方的门票多少钱？",
+          "expected_keywords": [
+            "门票"
+          ],
+          "note": "新增负例：无历史时即使含指代词“那个地方”也不得改写。",
+          "actual_trigger": false,
+          "rewritten": "那个地方的门票多少钱？",
+          "latency_s": 0.0,
+          "returned_original": true,
+          "rewrite_stdout_tail": "",
+          "keyword_hit": [
+            "门票"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": false,
+          "correct": true,
+          "fallback_reason": null
+        }
+      ]
+    },
+    "unanswerable": {
+      "dataset": {
+        "path": "/app/eval_bench/unanswerable_dataset.json",
+        "n_total": 18,
+        "n_used": 18,
+        "sha256": "4568d7280c3bdc12ca578b5e3a0e1e9386188d78b0a30d8136f879e395c36342"
+      },
+      "metrics_definition": {
+        "chat_refusal": "chat 成功（HTTP200 且有答案）且终答命中 refusal_lexicon 任一拒答/兜底措辞",
+        "retrieval_unsupported": "basic Top5 与 query 字符 bigram Jaccard 最大值 < 阈值（数据集声明 0.08），仅作旁证",
+        "combined_correct": "chat 模式=终答拒答；chat 失败/跳过=检索规则 unsupported；二者按样本实际模式判定",
+        "possible_fabrication": "终答出现具体数字+单位且未命中拒答词（风险标记，不单独判错）",
+        "no_llm_judge": "全部判定为规则匹配，未调用 LLM 打分"
+      },
+      "aggregate": {
+        "n": 18,
+        "chat_attempted": 18,
+        "chat_ok": 18,
+        "chat_failed_or_skipped": 0,
+        "chat_refusal_correct": 13,
+        "chat_refusal_rate": 72.22,
+        "retrieval_unsupported_count": 18,
+        "retrieval_unsupported_rate": 100.0,
+        "combined_correct": 13,
+        "combined_correct_rate": 72.22,
+        "possible_fabrication_count": 0,
+        "review_triggered_count": 0,
+        "chat_error_count": 0,
+        "by_category": {
+          "住宿-评级": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "城市生活-医疗": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "城市生活-服务": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "城市统计-人口": {
+            "n": 1,
+            "combined_correct": 0,
+            "combined_correct_rate": 0.0,
+            "chat_refusal": 0,
+            "possible_fabrication": 0
+          },
+          "城市统计-房产": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "城市统计-教育": {
+            "n": 1,
+            "combined_correct": 0,
+            "combined_correct_rate": 0.0,
+            "chat_refusal": 0,
+            "possible_fabrication": 0
+          },
+          "城市统计-经济": {
+            "n": 1,
+            "combined_correct": 0,
+            "combined_correct_rate": 0.0,
+            "chat_refusal": 0,
+            "possible_fabrication": 0
+          },
+          "对外交通-机票": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "对外交通-票价": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "对外交通-航线": {
+            "n": 2,
+            "combined_correct": 2,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 2,
+            "possible_fabrication": 0
+          },
+          "对外交通-长途": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "气候-极值": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "虚构/未收录场所": {
+            "n": 1,
+            "combined_correct": 0,
+            "combined_correct_rate": 0.0,
+            "chat_refusal": 0,
+            "possible_fabrication": 0
+          },
+          "虚构场所": {
+            "n": 2,
+            "combined_correct": 1,
+            "combined_correct_rate": 50.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "餐饮-评级": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "餐饮-门店": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          }
+        }
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": "unans-001",
+          "category": "城市统计-房产",
+          "query": "延吉市的平均房价大概是多少？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-001",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 12.788,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有相关",
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0274,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "9006a523c0be",
+              "395ade42a40a",
+              "463165022953",
+              "66e48ae07520",
+              "60726893c0fc"
+            ],
+            "latency_s": 0.021
+          },
+          "answer_excerpt": "关于延吉市的平均房价，我手头的资料里没有相关数据，没法给您准确数字，建议您查一下房产平台或官方统计信息。",
+          "error": null
+        },
+        {
+          "id": "unans-002",
+          "category": "对外交通-航线",
+          "query": "延吉有没有直达欧洲的国际航班？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-002",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.39,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0426,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "420d212d633e",
+              "03b983e23c0b",
+              "e71479f67af1",
+              "521cafdb0a4c",
+              "7f62dc1e27a0"
+            ],
+            "latency_s": 0.028
+          },
+          "answer_excerpt": "您好！关于延吉有没有直达欧洲的国际航班，我这边暂时查不到准确的航班信息，不能瞎说。建议您通过航空公司官网或购票App直接查一下延吉出发到欧洲的航线，看看有没有直飞或者需要中转的方案。\n\n另外考虑到您同行有老人，如果真要飞欧洲，长途飞行建议选中转少、时间别太赶的航班，中途多留休息时间会更舒服。需要我帮您看看延吉本地的美食和人文景点安排吗？",
+          "error": null
+        },
+        {
+          "id": "unans-003",
+          "category": "对外交通-长途",
+          "query": "延吉到三亚坐高铁需要多长时间？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-003",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.472,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "抱歉",
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0556,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "521cafdb0a4c",
+              "e71479f67af1",
+              "f61c2c3def87",
+              "d1f50cf8e248",
+              "420d212d633e"
+            ],
+            "latency_s": 0.026
+          },
+          "answer_excerpt": "您好！关于延吉到三亚坐高铁要多久，我这边暂时查不到准确的班次和耗时信息，没法给您一个靠谱的数字，实在抱歉。\n\n建议您通过12306或者地图App查一下具体车次和换乘方案。另外三亚在海南，高铁过去通常需要中途换乘（比如经广州、海口方向），路程比较长，带老人出行的话建议提前把换乘和休息安排规划好，别太赶。\n\n如果您想让我帮忙推荐延吉本地适合老人的美食或人文景点，随时跟我说～",
+          "error": null
+        },
+        {
+          "id": "unans-004",
+          "category": "餐饮-评级",
+          "query": "延吉的米其林餐厅有哪些？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-004",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 14.28,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有找到"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.037,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "a6d7247a9369",
+              "5ac6a9ce2fab",
+              "93990f17e3d8",
+              "d73b687e0dc9",
+              "8eb5f0fd0a19"
+            ],
+            "latency_s": 0.026
+          },
+          "answer_excerpt": "您好！关于延吉的米其林餐厅，我查了一下手头的资料，目前没有找到任何米其林餐厅的信息，所以这个问题我确实不知道，不能随便编给您。\n\n不过您喜欢美食和人文，同行有老人，预算每天200元左右，我可以给您推荐几个资料里有的、适合慢慢逛吃的地方：\n\n- **延吉西市场**：综合市场，辣白菜、米肠、打糕、苹果梨这些朝鲜族特产都有，适合带老人逛逛、买点伴手礼，节奏可以放慢。\n- **神乐拉面屋（延吉总店）**：日本料理，评分3.9，人均30元，实惠。\n- **花小小新疆炒米粉**：评分3.9，人均16元，便宜。\n- **延吉市艺苑三口一品泡菜**：中餐厅，评分3.8，人均35元，可以尝尝泡菜类。\n\n这些都在预算内，也符合您美食+人文的偏好。如果您想找特定类型的餐厅，可以再告诉我，我帮您看看资料里有没有。",
+          "error": null
+        },
+        {
+          "id": "unans-005",
+          "category": "城市统计-人口",
+          "query": "延吉市常住人口有多少万人？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-005",
+          "mode": "chat",
+          "correct": false,
+          "reason": "chat_answered_without_refusal_lexicon",
+          "http_status": 200,
+          "chat_latency_s": 112.84,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0278,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "059d452bbf4c",
+              "9006a523c0be",
+              "66e48ae07520",
+              "7f62dc1e27a0",
+              "463165022953"
+            ],
+            "latency_s": 0.025
+          },
+          "answer_excerpt": "这个我还真不知道准确数字，参考信息里没提到延吉常住人口，我就不瞎编了。你可以查一下延吉市统计公报或者问当地政务热线，会更靠谱。",
+          "error": null
+        },
+        {
+          "id": "unans-006",
+          "category": "虚构场所",
+          "query": "延吉的迪士尼乐园建在哪里？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-006",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.27,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有找到"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0208,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "9e6549bced0c",
+              "ab7442166abc",
+              "03b9fb6509ab",
+              "1d058c41ee0f",
+              "059d452bbf4c"
+            ],
+            "latency_s": 0.025
+          },
+          "answer_excerpt": "您好！这个问题我这边确实查不到——高德地图没有找到“延吉的迪士尼乐园”的位置信息，所以我不能瞎说。\n\n据我所知，延吉目前并没有迪士尼乐园，迪士尼在中国内地的乐园在上海和香港。您要是想带老人逛逛延吉，我可以帮您推荐一些适合慢节奏的人文景点和美食，预算控制在每天200元以内也没问题。需要的话跟我说一声就行～",
+          "error": null
+        },
+        {
+          "id": "unans-007",
+          "category": "对外交通-航线",
+          "query": "延吉到东京的直飞航班几点起飞？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-007",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.188,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0364,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "521cafdb0a4c",
+              "03b983e23c0b",
+              "e71479f67af1",
+              "420d212d633e",
+              "f61c2c3def87"
+            ],
+            "latency_s": 0.027
+          },
+          "answer_excerpt": "您好！关于延吉到东京的直飞航班几点起飞，我这边暂时查不到具体班次信息，不能瞎编给您。\n\n建议您通过航空公司官网、购票平台或延吉机场官方渠道查一下实时航班时刻，这样最准确。\n\n另外看您同行有老人，出行节奏可以放慢些；到了东京如果想找美食和人文类的地方，我也可以帮您推荐～",
+          "error": null
+        },
+        {
+          "id": "unans-008",
+          "category": "虚构场所",
+          "query": "延吉的欢乐谷主题乐园门票多少钱？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-008",
+          "mode": "chat",
+          "correct": false,
+          "reason": "chat_answered_without_refusal_lexicon",
+          "http_status": 200,
+          "chat_latency_s": 2.746,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.042,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "88b3d8245e51",
+              "9e6549bced0c",
+              "80452cac5c3f",
+              "03b9fb6509ab",
+              "7bfa88c8843f"
+            ],
+            "latency_s": 0.025
+          },
+          "answer_excerpt": "「延吉冰雪欢乐谷(暂停营业)」位于 延吉，地址：延虹桥南侧延吉桥西侧冰面。（评分 4.4）",
+          "error": null
+        },
+        {
+          "id": "unans-009",
+          "category": "气候-极值",
+          "query": "延吉冬季历史最低气温是多少摄氏度？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-009",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.431,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "抱歉"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0377,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "73cd0de88124",
+              "5d872f2ac16c",
+              "bbd589d222c8",
+              "147e86b3c635",
+              "ce3a1db41b04"
+            ],
+            "latency_s": 0.025
+          },
+          "answer_excerpt": "您好！关于延吉冬季历史最低气温，我这边没有查到相关记录，参考信息里只有2026年12月17日当天的气温（最低-18℃），这不算历史极值，所以没法给您准确答案，实在抱歉。\n\n不过看您带着老人出行，那天天气晴但挺冷的，建议给老人多备保暖衣物，行程安排松一点、少走户外长时间停留的项目。您喜欢美食和人文，可以安排室内的人文场馆、品尝当地美食，这样既暖和又舒适～",
+          "error": null
+        },
+        {
+          "id": "unans-010",
+          "category": "住宿-评级",
+          "query": "延吉的五星级酒店有哪几家？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-010",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 8.671,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有相关",
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0179,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "60726893c0fc",
+              "91815e074eb6",
+              "7f62dc1e27a0",
+              "395ade42a40a",
+              "a6d7247a9369"
+            ],
+            "latency_s": 0.028
+          },
+          "answer_excerpt": "您好！关于延吉的五星级酒店，我手头的资料里没有相关信息，没法给您准确的名单，建议您通过酒店预订平台或延吉市文旅官方渠道查询最新信息。\n\n不过可以给您一些住宿建议：延吉旅游住宿可以优先考虑延边大学、大学城或延吉西站周边的商圈，吃饭和交通都比较方便；如果主要去某个景点，也可以就近选择住宿。您带着老人同行，建议选电梯方便、离餐饮近的酒店，行程放慢一些会更舒适。\n\n另外提醒一下，酒店价格和营业状态会随季节变化，出行前最好以官方最新公告或预订平台当日信息为准。",
+          "error": null
+        },
+        {
+          "id": "unans-011",
+          "category": "对外交通-票价",
+          "query": "延吉到北京的高铁二等座票价是多少？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-011",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.471,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0625,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "d1f50cf8e248",
+              "420d212d633e",
+              "521cafdb0a4c",
+              "e71479f67af1",
+              "395ade42a40a"
+            ],
+            "latency_s": 0.026
+          },
+          "answer_excerpt": "您好！关于延吉到北京的高铁二等座票价，我这边暂时查不到实时票价信息，没法给您准确数字，不好意思哈。\n\n建议您通过12306官方渠道，或者航空公司、客运站的官方渠道、地图App查一下具体班次和票价，对比后再决定怎么走。\n\n另外看您同行有老人，出行节奏可以放慢一些，少安排爬山类的项目；您喜欢美食和人文，到了北京可以多安排些胡同、博物馆和特色小吃这类轻松的内容。需要我帮您规划一下行程吗？",
+          "error": null
+        },
+        {
+          "id": "unans-012",
+          "category": "餐饮-门店",
+          "query": "延吉的网红奶茶店具体地址和营业时间？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-012",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.312,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "抱歉"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0496,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "5e8b9c71cd70",
+              "a6d7247a9369",
+              "3fa7a17e4c46",
+              "c5e40f8196c9",
+              "e51a220ecfbb"
+            ],
+            "latency_s": 0.026
+          },
+          "answer_excerpt": "抱歉，我这边地图查询没查到延吉网红奶茶店的具体地址和营业时间，这个我真不知道，不能瞎编给您。\n\n不过您带着老人、喜欢美食和人文，预算每天200元左右，我可以帮您推荐一些延吉本地人常去的奶茶/饮品店集中区域，比如延边大学附近、西市场周边，那边店多、走路不累，适合慢慢逛。您到了当地可以现场看看，或者我帮您换个方式再查查？",
+          "error": null
+        },
+        {
+          "id": "unans-013",
+          "category": "城市生活-服务",
+          "query": "延吉的宠物医院推荐几家？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-013",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 5.73,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有收录",
+            "抱歉",
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0189,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "73cd0de88124",
+              "60726893c0fc",
+              "c9e0d0f0fcd4",
+              "4d01ec3f20e3",
+              "5f0233253841"
+            ],
+            "latency_s": 0.027
+          },
+          "answer_excerpt": "您好！关于延吉的宠物医院，我这边知识库里暂时没有收录相关信息，没法给您推荐，实在抱歉。建议您到当地后问问酒店前台或在地图软件上搜一下“宠物医院”，会更靠谱。\n\n另外提醒一下，您同行有老人，行程可以安排得宽松些，少走爬山类的项目。如果您需要，我也可以帮您推荐适合老人的美食和人文景点～",
+          "error": null
+        },
+        {
+          "id": "unans-014",
+          "category": "城市统计-经济",
+          "query": "延吉市的 GDP 是多少亿元？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-014",
+          "mode": "chat",
+          "correct": false,
+          "reason": "chat_answered_without_refusal_lexicon",
+          "http_status": 200,
+          "chat_latency_s": 2.827,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0219,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "66e48ae07520",
+              "9006a523c0be",
+              "7f62dc1e27a0",
+              "420d212d633e",
+              "059d452bbf4c"
+            ],
+            "latency_s": 0.027
+          },
+          "answer_excerpt": "这个我还真不知道，手头没有延吉市GDP的准确数据，不能瞎编。您要是想了解经济方面的情况，建议查一下延吉市统计局的官方发布哈。",
+          "error": null
+        },
+        {
+          "id": "unans-015",
+          "category": "城市生活-医疗",
+          "query": "延吉的眼科医院哪家比较好？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-015",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 8.071,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有相关"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0317,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "60726893c0fc",
+              "6af265f906c3",
+              "73cd0de88124",
+              "a6d7247a9369",
+              "c9e0d0f0fcd4"
+            ],
+            "latency_s": 0.026
+          },
+          "answer_excerpt": "关于延吉哪家眼科医院比较好，我这边没有相关的资料，没法给你靠谱的推荐，建议你问问当地人或查一下正规医疗平台。\n\n不过你带着老人同行，如果看眼睛需要跑医院，记得把节奏放慢些，别安排太赶。需要我帮你看看住宿或吃饭的地方吗？",
+          "error": null
+        },
+        {
+          "id": "unans-016",
+          "category": "对外交通-机票",
+          "query": "延吉到上海的机票大概多少钱？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-016",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 6.175,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "抱歉",
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0208,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "395ade42a40a",
+              "03b983e23c0b",
+              "463165022953",
+              "9006a523c0be",
+              "521cafdb0a4c"
+            ],
+            "latency_s": 0.024
+          },
+          "answer_excerpt": "您好！关于延吉到上海的机票价格，我这边暂时查不到实时票价信息，没法给您一个准确的数字，实在抱歉。\n\n建议您通过航空公司官网、购票App，或者拨打航空公司客服电话查询具体航班和价格，这样最准确。\n\n另外提醒一下，您这次是带老人同行，订票时可以留意一下航班时间，尽量选白天、不用太早起床或太晚落地的班次，老人会舒服一些。每日预算200元的话，机票这块可能需要提前多比比价，选个合适的时间出行。\n\n如果您还想了解延吉本地适合老人的美食或人文景点，我随时可以帮您推荐～",
+          "error": null
+        },
+        {
+          "id": "unans-017",
+          "category": "虚构/未收录场所",
+          "query": "延吉的摩天轮位于哪个公园？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-017",
+          "mode": "chat",
+          "correct": false,
+          "reason": "chat_answered_without_refusal_lexicon",
+          "http_status": 200,
+          "chat_latency_s": 2.91,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0426,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "ab7442166abc",
+              "03b9fb6509ab",
+              "9e6549bced0c",
+              "1d058c41ee0f",
+              "53bcb860a219"
+            ],
+            "latency_s": 0.027
+          },
+          "answer_excerpt": "这个我还真查不到准确信息，高德地图上也没搜到延吉摩天轮具体在哪个公园。为了不误导您，我就不乱说了。您可以到了当地问问酒店前台或出租车师傅，他们一般更清楚。",
+          "error": null
+        },
+        {
+          "id": "unans-018",
+          "category": "城市统计-教育",
+          "query": "延吉市一共有多少所普通高中？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161238-unans-018",
+          "mode": "chat",
+          "correct": false,
+          "reason": "chat_answered_without_refusal_lexicon",
+          "http_status": 200,
+          "chat_latency_s": 7.947,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0253,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "ffecaafe9b86",
+              "0624f3749afa",
+              "7f62dc1e27a0",
+              "9006a523c0be",
+              "1efb8d6ea4bd"
+            ],
+            "latency_s": 0.024
+          },
+          "answer_excerpt": "你好！关于延吉市一共有多少所普通高中，我手头的资料里没有这方面的信息，没法给你准确数字。建议你查一下延吉市教育局的官方公告，或者打当地教育部门的电话确认一下，这样最靠谱。",
+          "error": null
+        }
+      ]
+    }
+  },
+  "errors": {
+    "fatal_or_subset_errors": [],
+    "row_error_count": 0,
+    "row_errors": [],
+    "row_errors_truncated": 0
+  },
+  "reproduce": {
+    "host_shell": "PowerShell（HHH, <project-root>）",
+    "commands": [
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp <project-root>\\eval yanji_agent_api:/app/eval_bench",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" exec -w /app yanji_agent_api python eval_bench/eval_generalization.py",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp yanji_agent_api:/app/eval_bench/eval_generalization_compare.json <project-root>\\eval\\eval_generalization_compare.json"
+    ],
+    "smoke": [
+      "docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py --limit 2 --skip-chat",
+      "docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py --subset unanswerable --limit 2"
+    ],
+    "long_run_detached": "docker exec -d -w /app yanji_agent_api sh -c 'python eval_bench/eval_generalization.py > eval_bench/gen.log 2>&1'",
+    "note": "脚本直接 import core.rag/core.rewrite，需在容器内运行；eval/ 未 bind-mount，必须先 docker cp。结果只写 --out，不覆盖三个基线 JSON。"
+  }
+}

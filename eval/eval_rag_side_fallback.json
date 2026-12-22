@@ -1,0 +1,15 @@
+{
+  "side": "basic",
+  "context_recall": null,
+  "faithfulness": null,
+  "n_context_recall": 0,
+  "n_faithfulness": 0,
+  "faithfulness_available": false,
+  "response_source_counts": {},
+  "response_generation_errors": [],
+  "context_recall_error": null,
+  "faithfulness_error": null,
+  "faithfulness_import_error": null,
+  "ragas_version": null,
+  "error": "import_failed: ModuleNotFoundError(\"No module named 'datasets'\")"
+}

@@ -1,0 +1,84 @@
+{
+  "question": "延吉冷面是什么样的？",
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "chat 返回非空正文",
+      "pass": true,
+      "detail": "len=110"
+    },
+    {
+      "name": "正文按 token 帧增量推送（帧数达标 且 3<=每帧均字<=40）",
+      "pass": true,
+      "detail": "frames=10(need>=3) avg=11.0字"
+    },
+    {
+      "name": "首字早于整轮结束",
+      "pass": true,
+      "detail": "first=0.97s total=1.58s"
+    },
+    {
+      "name": "citations 帧先于正文",
+      "pass": true,
+      "detail": "cite_t=0.42 tok_t=0.97"
+    },
+    {
+      "name": "done 帧 streaming=token",
+      "pass": true,
+      "detail": "streaming=token first_token_ms=949"
+    },
+    {
+      "name": "done 帧带 trace_id",
+      "pass": true,
+      "detail": "tr_007ffa72e91d422d"
+    },
+    {
+      "name": "done 帧带首字延迟",
+      "pass": true,
+      "detail": "949"
+    },
+    {
+      "name": "trace 可取回且含节点阶段",
+      "pass": true,
+      "detail": "stages=10"
+    },
+    {
+      "name": "trace 含 llm:answer 与 stream:first_token",
+      "pass": true,
+      "detail": "stream:first_token,llm:answer,node:answer,node:memory_extract,safety:filter,stream:total"
+    },
+    {
+      "name": "memory/profile 可读",
+      "pass": true,
+      "detail": "keys=['physical', 'preference', 'budget', 'companion', 'history_note']"
+    },
+    {
+      "name": "memory 召回条目结构完整",
+      "pass": true,
+      "detail": "hits=0"
+    },
+    {
+      "name": "metrics 记录首字延迟",
+      "pass": true,
+      "detail": "found"
+    }
+  ],
+  "total_seconds": 1.576,
+  "first_token_seconds": 0.968,
+  "answer_len": 110,
+  "token_frames": 10,
+  "trace_id": "tr_007ffa72e91d422d",
+  "trace_stages": [
+    "node:memory_recall",
+    "node:router",
+    "node:rag_search",
+    "node:constraint_parse",
+    "stream:first_token",
+    "llm:answer",
+    "node:answer",
+    "node:memory_extract",
+    "safety:filter",
+    "stream:total"
+  ],
+  "memory_hits": []
+}

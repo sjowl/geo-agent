@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>延吉文旅导游</title>
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<div class="layout">
+
+  <!-- 左侧：新建对话 + 对话历史 -->
+  <aside class="sidebar">
+    <button class="new-chat-btn" id="btnNew">＋ 新建对话</button>
+    <div class="history" id="historyList"></div>
+  </aside>
+
+  <div class="main">
+
+    <!-- 顶部 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🧕</span>
+        <div class="brand-name">延吉文旅导游</div>
+      </div>
+      <button class="icon-btn" id="btnSettings" title="设置">设置</button>
+    </header>
+
+    <!-- 快捷入口 -->
+    <nav class="chips" id="chips">
+      <button class="chip" data-chip="photo">图片识图</button>
+      <button class="chip" data-chip="voice">录音转写</button>
+      <button class="chip" data-chip="food">延吉美食</button>
+      <button class="chip" data-chip="route">行程规划</button>
+      <button class="chip" data-chip="weather">天气穿搭</button>
+    </nav>
+
+    <!-- 对话区 -->
+    <main class="chat" id="chat">
+      <div class="welcome" id="welcome">
+        <h2>延吉文旅智能导游</h2>
+        <p>可以打字、按住说话，或拍一张照片问「这家店怎么样」<br>知识问答、实时天气、地图路线、多轮记忆</p>
+      <div class="quick-asks">
+        <button data-q="延边大学在哪？">🏫 地图定位（延边大学）</button>
+        <button data-q="我想从长春自驾去延吉，帮我规划一条路线，顺便算下油费和时间">🚗 长距离路线（人工审核）</button>
+        <button data-q="延吉现在气温多少？今天穿羽绒服会不会热？">🌤️ 实时天气 + 穿搭建议</button>
+        <button data-q="延吉出发去图们江边和防川一日游，帮我安排路线">🗺️ 周边一日游（生成地图路线）</button>
+      </div>
+      </div>
+    </main>
+
+    <!-- 待发送图片预览 -->
+    <div class="pending-img hidden" id="pendingImg">
+      <img id="pendingImgThumb" alt="预览">
+      <span id="pendingImgName">图片</span>
+      <button id="pendingImgRemove">✕</button>
+    </div>
+
+    <!-- 底部输入条 -->
+    <footer class="inputbar-wrap">
+      <div class="review-card hidden" id="reviewCard">
+        <div class="review-title" id="reviewTitle">需要你确认</div>
+        <div class="review-body" id="reviewBody"></div>
+        <div class="review-actions">
+          <button class="btn-primary" id="reviewOk">确认继续</button>
+          <button class="btn-ghost" id="reviewCancel">换个方案</button>
+        </div>
+      </div>
+
+      <div class="inputbar">
+        <!-- 语音模式：按住说话 -->
+        <div class="hold-wrap" id="holdWrap">
+          <button class="hold-btn" id="btnHold">按住说话</button>
+          <div class="rec-tip hidden" id="recTip"><span class="rec-dot"></span><span id="recTime">0.0s</span> 松开结束，上滑取消</div>
+        </div>
+
+        <!-- 文字模式 -->
+        <div class="text-wrap hidden" id="textWrap">
+          <input type="text" id="textInput" placeholder="输入你的问题…" autocomplete="off">
+          <button class="send-btn hidden" id="btnSend">发送</button>
+        </div>
+
+        <button class="round-btn" id="btnMode" title="切换语音/键盘">键盘</button>
+        <button class="round-btn" id="btnMore" title="更多">＋</button>
+      </div>
+      <div class="foot-note" id="footNote"></div>
+    </footer>
+
+    <!-- 更多菜单 -->
+    <div class="sheet-mask hidden" id="sheetMask">
+      <div class="sheet" id="sheet">
+        <button data-act="upload">上传图片识图</button>
+        <button data-act="mode">切换语音 / 键盘输入</button>
+        <button data-act="cancel" class="muted">取消</button>
+      </div>
+    </div>
+
+  <!-- 隐藏 input -->
+  <input type="file" id="fileImage" accept="image/*" class="hidden">
+
+  <!-- 设置面板（WorkBuddy 风格：左侧导航 + 右侧内容） -->
+  <div class="settings-mask hidden" id="settingsMask">
+    <div class="settings-panel">
+      <button class="settings-x" id="setX" title="关闭设置">✕</button>
+      <aside class="settings-side">
+        <div class="settings-title">设置</div>
+        <button class="snav active" data-snav="persona">人设与指令</button>
+        <button class="snav" data-snav="pref">偏好记忆</button>
+        <button class="snav" data-snav="retrieval">检索与画像</button>
+        <button class="snav" data-snav="data">数据管理</button>
+      </aside>
+      <div class="settings-body">
+        <section class="stab" data-stab="persona">
+          <h3>自定义指令</h3>
+          <p class="sdesc">写下你希望导游一直遵守的要求，每轮回答都会真实生效（注入模型提示词）。</p>
+          <textarea id="setInstruction" rows="5" placeholder="例如：回答尽量简短，先给结论；推荐菜时不要提价格"></textarea>
+          <h3>回答语气</h3>
+          <p class="sdesc">选择导游的表达风格，同样注入每轮提示词。</p>
+          <label class="sfield">语气风格
+            <select id="setTone">
+              <option value="默认（口语自然）">默认（口语自然）</option>
+              <option value="简短直接，先给结论再给细节，不超过5句话">简短直接</option>
+              <option value="详细充分，分条列出原因和建议">详细充分</option>
+              <option value="幽默轻松，可以适当开玩笑">幽默轻松</option>
+              <option value="正式专业，像旅行顾问一样严谨">正式专业</option>
+            </select>
+          </label>
+        </section>
+        <section class="stab hidden" data-stab="pref">
+          <h3>个人偏好（跨会话记忆）</h3>
+          <p class="sdesc">这些偏好会真实注入每轮回答，并写入服务端画像长期记住。</p>
+          <label class="sfield">饮食忌口<input id="setFood" type="text" placeholder="例如：不吃辣、不吃羊肉"></label>
+          <label class="sfield">同行人<input id="setCompanion" type="text" placeholder="例如：带老人和孩子"></label>
+          <label class="sfield">每日预算上限（元）<input id="setBudget" type="number" min="0" placeholder="例如：800"></label>
+          <label class="checkline"><input id="setNoClimb" type="checkbox"> 不适合爬山 / 长距离徒步</label>
+        </section>
+        <section class="stab hidden" data-stab="retrieval">
+          <h3>RAG 检索增强（MultiQuery）</h3>
+          <p class="sdesc">开启后每个问题会先改写成多条查询再检索，查得更全，但更慢、成本更高。</p>
+          <label class="sfield">检索模式
+            <select id="setMQ">
+              <option value="default">跟随服务端默认</option>
+              <option value="on">强制开启（查得更全）</option>
+              <option value="off">强制关闭（更快更省）</option>
+            </select>
+          </label>
+          <h3>画像档位</h3>
+          <p class="sdesc">一人多档画像：不同档位各自记忆、互不干扰。</p>
+          <label class="sfield">当前档位
+            <select id="setProfile">
+              <option value="default">default（默认）</option>
+              <option value="solo">solo（独自出行）</option>
+              <option value="family">family（家庭出游）</option>
+              <option value="accessibility">accessibility（无障碍出行）</option>
+            </select>
+          </label>
+        </section>
+        <section class="stab hidden" data-stab="data">
+          <h3>云端画像记忆</h3>
+          <p class="sdesc">清空服务端保存的跨会话画像（当前用户 + 当前档位，含对话中聊过的偏好）。</p>
+          <button class="sbtn danger" id="setResetMem">清空云端画像记忆</button>
+          <h3>本地对话历史</h3>
+          <p class="sdesc">清空本浏览器保存的全部对话历史，不可恢复。</p>
+          <button class="sbtn danger" id="setClearLocal">清空本地对话历史</button>
+        </section>
+        <div class="settings-actions">
+          <span class="save-hint hidden" id="setSaved">已保存，立即生效</span>
+          <button class="sbtn ghost" id="setClose">关闭</button>
+          <button class="sbtn primary" id="setSave">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <!-- 右侧高德地图面板：问到地点/路线时自动展示 -->
+  <aside class="mappanel hidden" id="mapPanel">
+    <div class="map-head">
+      <span class="map-title" id="mapTitle">高德地图</span>
+      <button class="map-close" id="mapClose" title="关闭地图">✕</button>
+    </div>
+    <div class="map-frame-wrap">
+      <iframe id="mapFrame" title="高德地图" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="map-foot">
+      <a id="mapOpenLink" href="#" target="_blank" rel="noopener">在新窗口打开高德地图 ↗</a>
+    </div>
+  </aside>
+</div>
+
+<script src="app.js?v=7"></script>
+</body>
+</html>

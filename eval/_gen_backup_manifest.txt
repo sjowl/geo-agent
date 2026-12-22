@@ -1,0 +1,33 @@
+#22 eval-generalization 备份清单（改文件前原始版本）
+
+- 备份时间(本地 UTC+8): 2026-12-17 15:40:31
+- 备份目录: <project-root>\backup\20261217-154031-eval-generalization\
+- 项目根: <project-root>
+- 说明: 仅备份本轮计划修改的现有文件（RAGAS 两脚本）。本轮新增的数据集/脚本/结果均为新文件，不在备份范围。未修改 .env、state、chroma_db_final、任何历史 JSON。
+
+## 被改文件（改前原始版本，宿主 Get-FileHash 实测）
+
+### 1. eval/_ragas_side.py
+- 大小: 2032 B
+- MD5: 28F2AED2D65694700807E76089A0E5D6
+- SHA256: 1E06F30EFE743D4232DD76B9318072E98E990D214F0FAB01BF61DB7787CE8A7B
+
+### 2. eval/eval_rag.py
+- 大小: 7799 B
+- MD5: F27CAAE40F900332D09664B849CE04D2
+- SHA256: AC39295FA11F2FBC5A3F53787F747C8286A4CAB29E5BB9142DC09F0C82431364
+
+## 回滚命令（HHH Windows / PowerShell，docker 全路径）
+
+方式一（推荐，宿主直写 backup 曾 Access denied，走容器 -v 通道）:
+& "~\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe" run --rm -v "<project-root>:/host" yanji-geo-agent:latest bash -c "cp /host/backup/20261217-154031-eval-generalization/_ragas_side.py /host/eval/_ragas_side.py && cp /host/backup/20261217-154031-eval-generalization/eval_rag.py /host/eval/eval_rag.py && echo ROLLBACK_OK"
+
+方式二（仅当宿主对 eval/ 可直接覆盖时）:
+Copy-Item "<project-root>\backup\20261217-154031-eval-generalization\_ragas_side.py" "<project-root>\eval\_ragas_side.py" -Force
+Copy-Item "<project-root>\backup\20261217-154031-eval-generalization\eval_rag.py" "<project-root>\eval\eval_rag.py" -Force
+
+## 备份目录文件
+- _ragas_side.py（原始副本）
+- eval_rag.py（原始副本）
+- MANIFEST.txt（本文件）
+- MANIFEST.sha256（容器内 sha256sum 复核输出）

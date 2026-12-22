@@ -1,0 +1,45 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===== 本地状态与运行时数据（体积大 / 含本机路径 / 每台机器不同）=====
+state/
+state_candidate/
+deploy/logs/
+*.log
+
+# ===== 模型权重与向量库（体积大，按需重建，不进仓库）=====
+model_cache/
+models_cache/
+chroma_db_final/
+chroma_db_final_*_bak/
+data/raw/
+
+# ===== 备份快照（.git 本身就是备份，避免双份）=====
+backup/
+*.bak
+
+# ===== 密钥与环境变量 =====
+.env
+.env.*
+!.env.example
+
+# ===== 编辑器 / 系统 =====
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 运行时输出 / 本机状态 / 测试令牌结果 =====
+output/
+memory.json
+memory.json.*
+deploy/.release-state.json
+eval/distributed_smoke_auth*.json

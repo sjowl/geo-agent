@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+langgraph
+langchain
+langchain-openai
+langchain-huggingface
+chromadb
+streamlit
+requests
+python-dotenv
+sse-starlette

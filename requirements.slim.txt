@@ -1,0 +1,104 @@
+# =====================================================================
+# requirements.slim.txt —— #12 镜像精简候选依赖清单（与原 requirements.txt 并存）
+#
+# 数据来源（2026-12-17，容器 yanji_agent_api 实测，命令留痕见 镜像精简报告.md）：
+#   - pip list --format=freeze：174 个已安装分发包；
+#   - du -sh site-packages/*：nvidia 3.2G / torch 1.2G / triton 895M 等；
+#   - pip show Required-by：核对每个重型包的依赖归属；
+#   - grep core/*.py、fastapi_server.py、web_ui.py 的 import 审计。
+#
+# 与原 requirements.txt 的差异：
+#   1) torch 固定为 CPU 本地版本 2.14.1+cpu，配合 Dockerfile.optimized 的 CPU index
+#      安装，避免拉入 nvidia-* / triton / cuda-*（实测约 4.1GB 纯冗余）；
+#   2) 新增 langgraph-checkpoint-sqlite（A 代理 SQLite 状态持久化能力，容器内已装 3.1.3）；
+#   3) 原清单未锁版本的 langchain-huggingface / langchain-classic 按容器实测冻结；
+#   4) 经审计确认的传递依赖（pyarrow/kubernetes/scipy/scikit-learn/onnxruntime/sympy 等）
+#      不写入清单——删行不会减少体积，pip 仍会按上层依赖自动装回；
+#   5) 保留全部运行必需包：langgraph 编排、chromadb 向量检索、sentence-transformers
+#      本地嵌入、fastapi/uvicorn/sse-starlette 后端、streamlit 前端、pandas（core 直接
+#      使用）、requests/python-dotenv/numpy/tqdm/regex 等。
+#
+# 注意：本文件是候选清单，构建后必须按 镜像精简报告.md 的冒烟命令验证；
+#       标注【需构建后冒烟验证】的项若 import 失败或版本冲突，按报错补回。
+# =====================================================================
+
+# ===== 1. 数值基础 / 深度学习（保留）=====
+# numpy：chromadb、langchain-chroma、sentence-transformers、pandas、streamlit、
+#   scikit-learn、scipy、onnxruntime、pydeck 等共同依赖，core 链路间接使用。
+numpy==2.2.6
+# 精简关键：CPU 版 torch。必须带 +cpu 本地版本号，且由 Dockerfile.optimized 先从
+#   https://download.pytorch.org/whl/cpu 安装；若改回无 local 版本的 torch==2.14.1，
+#   pip 会从主 index 解析到 +cu130 CUDA wheel（实测 2.14.1+cu130，cuda_available=False），
+#   重新拉入 nvidia-* / triton / cuda-*，精简失效。
+torch==2.14.1+cpu
+
+# ===== 2. LLM / Agent 编排（保留，版本对齐容器实测 freeze）=====
+langchain==1.4.9
+langchain-core==1.7.6
+langchain-community==0.4.2
+langchain-openai==1.7.4
+langchain-text-splitters==1.1.3
+# 原清单未锁版本；容器实测 1.2.3。core/rag.py、core/retriever.py、core/rag_txt.py
+#   直接 import langchain_huggingface.HuggingFaceEmbeddings。
+langchain-huggingface==1.2.3
+# 原清单未锁版本；容器实测 1.0.8。core/rag.py、core/rag_txt.py 使用
+#   langchain_classic.retrievers 的 EnsembleRetriever / MultiQueryRetriever。
+langchain-classic==1.0.8
+langgraph==1.2.20
+langgraph-checkpoint==4.3.1
+# 新增（A 代理 SQLite 状态持久化 / interrupt 恢复能力）：容器内已装 3.1.3。
+# 若 A 代理最终锁定其他版本，以其 requirements.txt 与构建实测为准；
+# 传递依赖 aiosqlite、sqlite-vec 会自动安装，无需显式列出。
+# 【需构建后冒烟验证】当前 live 代码尚未 import checkpointer，候选镜像需验证
+#   langgraph_checkpoint_sqlite 可正常导入且与 langgraph 1.2.20 兼容。
+langgraph-checkpoint-sqlite==3.1.3
+
+# ===== 3. 向量检索 / 本地嵌入（保留）=====
+chromadb==1.5.9
+langchain-chroma==1.1.0
+sentence-transformers==2.7.0
+# 依赖归属说明（pip show Required-by 实测，供理解体积构成，不要尝试从清单删除）：
+#   pyarrow==25.0.1        <- streamlit
+#   kubernetes==37.0.3     <- chromadb
+#   scipy==1.15.3          <- scikit-learn / sentence-transformers
+#   scikit-learn==1.7.2    <- sentence-transformers
+#   onnxruntime==1.23.2    <- chromadb
+#   sympy==1.14.0          <- onnxruntime / torch
+#   transformers==4.57.6   <- sentence-transformers
+#   openai==3.68.0         <- langchain-openai
+#   pydeck==0.9.4          <- streamlit
+# 以上包均为保留包的传递依赖，pip 会自动解析安装；真正的体积砍点是 CPU torch。
+
+# ===== 4. Web 后端 / 前端（保留）=====
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+sse-starlette==3.5.1
+streamlit==1.65.0
+
+# ===== 5. 网络 / 数据处理 / 基础工具（保留）=====
+requests==2.34.2
+# pandas：core/tools.py（pd.read_csv 读取 POI CSV、pd.isna/notna 清洗）与
+#   core/rag.py（读取 poi_with_geo.csv）直接使用；同时是 streamlit 的依赖。必须保留。
+pandas==2.3.3
+python-dotenv==1.2.4
+tqdm==4.70.1
+regex==2026.9.29
+
+# ===== 6. 明确不列入的重型 / 可选包（审计结论，勿随意加回）=====
+# 1) 下列包在当前运行镜像中存在，但属于传递依赖或无直接 import，不写入本清单：
+#    pyarrow / kubernetes / scipy / scikit-learn / onnxruntime / sympy / transformers /
+#    openai / pydeck / sqlalchemy / aiosqlite / httpx / aiohttp / pillow / tiktoken 等，
+#    均由上述保留包自动带入；显式 pin 反而可能造成版本冲突。
+# 2) CUDA 栈（nvidia-*-cu13 系列、triton、cuda-toolkit、cuda-bindings、cuda-pathfinder）
+#    是 CUDA 版 torch 的专属依赖；CPU 版 torch 不会安装，这是本次精简的主要收益来源。
+# 3) 原 requirements.txt 已移除的 faiss-cpu / FlagEmbedding / FlashRank / PyMySQL /
+#    SQLAlchemy / openpyxl / pillow / psutil / click / tenacity / pyyaml / aiohttp / httpx
+#    保持移除；若后续启用 MySQL、FAISS、BGE-M3、FlashRank、Excel 导入等能力，再按模块单独加回。
+# 4) 语音（Web Speech API 为浏览器端能力，无需 Python 包）与可选视觉模型（若接入
+#    多模态 LLM，仅需 langchain-openai 现有链路 + 对应 API Key，无需新增重型本地包）。
+
+# ===== 7. 构建后冒烟命令（构建成功后执行，不启动服务、不替换运行容器）=====
+# docker run --rm yanji-geo-agent:slim-candidate python -c "import fastapi,streamlit,langgraph,chromadb,sentence_transformers; print('import ok')"
+# 【需构建后冒烟验证】langgraph-checkpoint-sqlite、A 代理新增持久化链路、
+#   chromadb 1.5.9 Rust 后端在候选镜像中的实际启动行为。

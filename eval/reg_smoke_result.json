@@ -1,0 +1,376 @@
+{
+  "run_time_utc": "2026-12-17T04:48:43Z",
+  "prefix": "reg-20261217-20261217-124843-",
+  "base_url": "http://localhost:8000",
+  "sections": {
+    "docs": {
+      "http_status": 200
+    },
+    "capabilities": {
+      "http_status": 200,
+      "body": {
+        "vision_enabled": false,
+        "voice_enabled": true,
+        "memory_enabled": true,
+        "interrupt_enabled": true
+      }
+    },
+    "T1_greeting": {
+      "session_id": "reg-20261217-20261217-124843-greet",
+      "http_status": 200,
+      "elapsed_s": 7.746,
+      "events_count": 10,
+      "event_names": [
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message"
+      ],
+      "answer_len": 41,
+      "answer_head": "你好！延吉是吉林省延边朝鲜族自治州的首府，一座朝鲜族风情浓郁、美食遍地的凉爽边城。",
+      "final_keys": [
+        "_event",
+        "content",
+        "map_url",
+        "need_map"
+      ],
+      "final": {
+        "content": "[DONE]",
+        "need_map": false,
+        "map_url": "",
+        "_event": "message"
+      },
+      "error": null,
+      "assertions": {
+        "http_200": true,
+        "has_content_chunk": true,
+        "has_done": true
+      }
+    },
+    "T2_rag": {
+      "session_id": "reg-20261217-20261217-124843-rag",
+      "http_status": 200,
+      "elapsed_s": 9.722,
+      "events_count": 59,
+      "event_names": [
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message"
+      ],
+      "answer_len": 439,
+      "answer_head": "延吉值得去的景点，我按您喜欢的美食和人文类型推荐几个，节奏也照顾到老人，慢慢逛不累：\n\n1. **中国朝鲜族民俗园**：体验朝鲜族服饰旅拍、看传统民居，人文味很足，园内走走停停不费体力。\n2. **延边博物馆**：免费参观，主要看朝鲜族历史文化和民俗，室内游览，适合老人，通常周一闭馆，出发前确认一下开放时间。\n3. **延吉网红弹幕墙**：在延边大学正门对面，晚上灯光全开最出片，顺路还能逛延大美食街。\n4. **水上市场**：一定早上去（5点到8点），打糕、米酒、牛板筋都能买到，晚了就收摊，正好当早餐逛吃。\n5. **西市场**：买特产的好地方，和民俗园、水上市场可以串在一天。\n\n如果时间充裕，还可以安排图们口岸加日光山一日游（边境方向记得带身份证），或者敦化六鼎山。整体市区加民俗园和美食约1到2天就够。\n\n提醒一下：门票、营业时间和开放状态可能随季节调整，出行前以官方最新公告或现场信息为准；带老人建议放慢节奏，市区打车起步价5元很方便，但晚上高峰或下雪天不太好打。",
+      "final_need_map": false,
+      "final_map_url": "",
+      "final_keys": [
+        "_event",
+        "content",
+        "map_url",
+        "need_map"
+      ],
+      "event_data_keys": [
+        "_event",
+        "content",
+        "heartbeat",
+        "map_url",
+        "need_map"
+      ],
+      "error": null,
+      "assertions": {
+        "http_200": true,
+        "has_answer": true,
+        "has_done": true,
+        "map_or_answer": true
+      }
+    },
+    "T3_review_approve": {
+      "session_id": "reg-20261217-20261217-124843-review",
+      "stage1": {
+        "http_status": 200,
+        "elapsed_s": 2.502,
+        "review_required": true,
+        "review_id": "e99138b4d7e74d0fa77a3142bc002be4",
+        "card": {
+          "reason": "long_drive",
+          "title": "长途自驾路线需要人工确认",
+          "origin": "延吉",
+          "destination": "长春",
+          "duration_hour": 4.729722222222223,
+          "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+          "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+        },
+        "event_names": [
+          "message",
+          "message",
+          "message"
+        ],
+        "error": null
+      },
+      "stage2": {
+        "http_status": 200,
+        "elapsed_s": 2.784,
+        "answer_len": 52,
+        "answer_head": "从延吉开车到长春大概422.5公里，预计4.7小时左右。带着老人同行的话，建议中途多安排休息，别赶太急～",
+        "resume_source": "interrupt",
+        "final_keys": [
+          "_event",
+          "content",
+          "map_url",
+          "need_map",
+          "resume_source"
+        ],
+        "review_again": false,
+        "error": null
+      },
+      "assertions": {
+        "stage1_triggered": true,
+        "stage1_card_fields": true,
+        "stage2_http_200": true,
+        "stage2_resume_interrupt": true,
+        "stage2_nonempty": true,
+        "stage2_no_review": true
+      }
+    },
+    "T4_memory": {
+      "session_id": "reg-20261217-20261217-124843-mem",
+      "chat_elapsed_s": 6.698,
+      "chat_answer_len": 333,
+      "get_before": {
+        "http_status": 200,
+        "body": {
+          "session_id": "reg-20261217-20261217-124843-mem",
+          "global_memory": {
+            "physical": {
+              "can_climb": false,
+              "walk_level": "low",
+              "motion_sickness": true
+            },
+            "preference": {
+              "like_poi_type": [
+                "美食",
+                "人文"
+              ],
+              "dislike_poi_type": [],
+              "dislike_food": [
+                "辣"
+              ],
+              "favor_style": []
+            },
+            "budget": {
+              "daily_max": 200.0
+            },
+            "companion": "elderly",
+            "history_note": ""
+          },
+          "session_memory": {
+            "physical": {
+              "can_climb": false,
+              "walk_level": "low",
+              "motion_sickness": true
+            },
+            "preference": {
+              "like_poi_type": [
+                "美食",
+                "人文"
+              ],
+              "dislike_poi_type": [],
+              "dislike_food": [
+                "辣"
+              ],
+              "favor_style": []
+            },
+            "budget": {
+              "daily_max": 200.0
+            },
+            "companion": "elderly",
+            "history_note": ""
+          },
+          "merged": {
+            "physical": {
+              "can_climb": false,
+              "walk_level": "low",
+              "motion_sickness": true
+            },
+            "preference": {
+              "like_poi_type": [
+                "美食",
+                "人文"
+              ],
+              "dislike_poi_type": [],
+              "dislike_food": [
+                "辣"
+              ],
+              "favor_style": []
+            },
+            "budget": {
+              "daily_max": 200.0
+            },
+            "companion": "elderly",
+            "history_note": ""
+          }
+        }
+      },
+      "reset_session": {
+        "http_status": 200,
+        "body": {
+          "ok": true,
+          "scope": "session",
+          "session_id": "reg-20261217-20261217-124843-mem",
+          "reset": "session_snapshot_deleted"
+        }
+      },
+      "get_after": {
+        "http_status": 200,
+        "body": {
+          "session_id": "reg-20261217-20261217-124843-mem",
+          "global_memory": {
+            "physical": {
+              "can_climb": false,
+              "walk_level": "low",
+              "motion_sickness": true
+            },
+            "preference": {
+              "like_poi_type": [
+                "美食",
+                "人文"
+              ],
+              "dislike_poi_type": [],
+              "dislike_food": [
+                "辣"
+              ],
+              "favor_style": []
+            },
+            "budget": {
+              "daily_max": 200.0
+            },
+            "companion": "elderly",
+            "history_note": ""
+          },
+          "session_memory": {},
+          "merged": {
+            "physical": {
+              "can_climb": false,
+              "walk_level": "low",
+              "motion_sickness": true
+            },
+            "preference": {
+              "like_poi_type": [
+                "美食",
+                "人文"
+              ],
+              "dislike_poi_type": [],
+              "dislike_food": [
+                "辣"
+              ],
+              "favor_style": []
+            },
+            "budget": {
+              "daily_max": 200.0
+            },
+            "companion": "elderly",
+            "history_note": ""
+          }
+        }
+      },
+      "assertions": {
+        "get_before_200": true,
+        "reset_200": true,
+        "after_session_snapshot_empty": true
+      }
+    },
+    "T5_vision": {
+      "session_id": "reg-20261217-20261217-124843-vision",
+      "http_status": 200,
+      "elapsed_s": 2.826,
+      "event_names": [
+        "message",
+        "vision_unavailable",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message",
+        "message"
+      ],
+      "vision_event": {
+        "code": "vision_disabled",
+        "message": "当前未配置视觉模型（VISION_MODEL / VISION_API_KEY），已按纯文本流程处理。如需图片理解，请在 .env 中设置 VISION_MODEL、VISION_API_KEY（或 API_KEY）、VISION_BASE_URL（可选）后重启 api 服务。",
+        "vision_enabled": false,
+        "hint": "如需图片理解，请在 .env 配置 VISION_MODEL / VISION_API_KEY（可选 VISION_BASE_URL）后重启 api 服务。",
+        "_event": "vision_unavailable"
+      },
+      "answer_len": 59,
+      "answer_head": "您好！我这边看不到您发的图片，所以没法告诉您图片里有什么。您方便用文字描述一下，或者换个方式再发一次吗？我再帮您看看。",
+      "error": null,
+      "assertions": {
+        "vision_unavailable_event": true,
+        "vision_code_disabled": true,
+        "text_continues": true
+      }
+    }
+  }
+}

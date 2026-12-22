@@ -1,0 +1,631 @@
+{
+  "task": "#8 指代消解前后对比 core.rewrite.rewrite_query",
+  "backend_mode": "direct_import_core_rewrite",
+  "generated_at_utc": "2026-12-17T04:52:15Z",
+  "elapsed_s": 6.44,
+  "environment": {
+    "run_time_utc": "2026-12-17T04:52:09Z",
+    "python_version": "3.10.22",
+    "cwd": "/app",
+    "dataset_path": "/app/eval_bench/coref_dataset.json",
+    "dataset_sha256": "f3393c4fc8b05fd7fa961096b237bbc17a6743d4ab85d33c839efa908ddb5fb0",
+    "dataset_version": "2026-12-17-v1",
+    "n_cases": 16,
+    "rewrite_module_path": "/app/core/rewrite.py",
+    "rewrite_module_sha256": "db7ee5931fc8b8c74e2aabbab2e86ad4eec82ca8861aea157f0087e075e26286",
+    "deepseek_base_url": "https://api.deepseek.com/v1",
+    "deepseek_api_key_set": true,
+    "chat_base_url": "http://localhost:8000",
+    "chat_limit": 0,
+    "versions": {
+      "langchain_openai": "1.7.4",
+      "langchain": "1.4.9",
+      "requests": "2.34.2"
+    },
+    "backend_docs_http": 200
+  },
+  "dataset": {
+    "path": "/app/eval_bench/coref_dataset.json",
+    "version": "2026-12-17-v1",
+    "n_cases": 16,
+    "n_positive": 12,
+    "n_negative": 4,
+    "categories": {
+      "代词指代": 5,
+      "承接追问": 2,
+      "省略": 3,
+      "负例-完整句": 3,
+      "负例-无历史": 1,
+      "跨句指代": 2
+    }
+  },
+  "metrics_definition": {
+    "trigger_rate": "needs_rewrite=True 条数 / 总条数（脚本侧实际触发）",
+    "trigger_precision": "TP/(TP+FP)，TP=预期触发且实际触发",
+    "trigger_recall": "TP/(TP+FN)，FN=预期触发但未触发",
+    "trigger_accuracy": "(TP+TN)/N",
+    "rewrite_correct": "正例：实际触发且返回值改变且 expected_keywords 全部命中；负例：未触发且返回原句",
+    "rewrite_success_rate_positive": "正例正确数 / 正例总数",
+    "fallback_rate": "实际触发但返回原句条数 / 实际触发条数（模型原样返回/空/过长/异常）",
+    "keyword_coverage": "改写结果命中 expected_keywords 数 / 关键词总数（均值）",
+    "latency_s": "单次 rewrite_query 调用 wall-clock 秒数（含 needs_rewrite 判定与可能的 LLM 调用）",
+    "chat_aux": "可选 /chat SSE 端到端回答关键词覆盖率，仅辅助"
+  },
+  "aggregate": {
+    "n_total": 16,
+    "n_positive": 12,
+    "n_negative": 4,
+    "trigger": {
+      "actual_trigger_count": 12,
+      "expected_trigger_count": 12,
+      "TP": 12,
+      "FP": 0,
+      "FN": 0,
+      "TN": 4,
+      "trigger_precision": 100.0,
+      "trigger_recall": 100.0,
+      "trigger_accuracy": 100.0,
+      "trigger_rate_actual": 75.0
+    },
+    "positive": {
+      "correct": 12,
+      "correct_rate": 100.0,
+      "changed": 12,
+      "changed_rate": 100.0,
+      "fallback": 0,
+      "fallback_rate_among_triggered": 0.0,
+      "mean_keyword_coverage": 1.0
+    },
+    "negative": {
+      "correct": 4,
+      "correct_rate": 100.0,
+      "false_trigger": 0
+    },
+    "latency": {
+      "mean_all_s": 0.3416,
+      "mean_triggered_s": 0.4554,
+      "mean_fallback_s": null,
+      "max_s": 1.06,
+      "total_s": 5.465
+    },
+    "by_category": {
+      "代词指代": {
+        "n": 5,
+        "expected_trigger": 5,
+        "actual_trigger": 5,
+        "correct": 5,
+        "correct_rate": 100.0
+      },
+      "承接追问": {
+        "n": 2,
+        "expected_trigger": 2,
+        "actual_trigger": 2,
+        "correct": 2,
+        "correct_rate": 100.0
+      },
+      "省略": {
+        "n": 3,
+        "expected_trigger": 3,
+        "actual_trigger": 3,
+        "correct": 3,
+        "correct_rate": 100.0
+      },
+      "负例-完整句": {
+        "n": 3,
+        "expected_trigger": 0,
+        "actual_trigger": 0,
+        "correct": 3,
+        "correct_rate": 100.0
+      },
+      "负例-无历史": {
+        "n": 1,
+        "expected_trigger": 0,
+        "actual_trigger": 0,
+        "correct": 1,
+        "correct_rate": 100.0
+      },
+      "跨句指代": {
+        "n": 2,
+        "expected_trigger": 2,
+        "actual_trigger": 2,
+        "correct": 2,
+        "correct_rate": 100.0
+      }
+    },
+    "chat_aux": null
+  },
+  "rows": [
+    {
+      "id": 1,
+      "category": "代词指代",
+      "query": "那他的人均多少钱？",
+      "expected_trigger": true,
+      "expected_resolved": "服务大楼的冷面人均多少钱？",
+      "expected_keywords": [
+        "服务大楼",
+        "冷面",
+        "人均"
+      ],
+      "ground_truth": [
+        "指代对象=服务大楼冷面",
+        "应补全为该店人均消费"
+      ],
+      "note": "与 demo/test_coref.py 同款场景，代词“他”指代上文店铺/食物。",
+      "actual_trigger": true,
+      "rewritten": "服务大楼冷面的人均多少钱？",
+      "latency_s": 0.601,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：那他的人均多少钱？\n🔗 [指代消解] 改写：服务大楼冷面的人均多少钱？\n",
+      "keyword_hit": [
+        "服务大楼",
+        "冷面",
+        "人均"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 2,
+      "category": "代词指代",
+      "query": "它的开放时间是几点？",
+      "expected_trigger": true,
+      "expected_resolved": "中国朝鲜族民俗园的开放时间是几点？",
+      "expected_keywords": [
+        "中国朝鲜族民俗园",
+        "开放时间"
+      ],
+      "ground_truth": [
+        "指代对象=中国朝鲜族民俗园",
+        "应补全为该景区开放时间"
+      ],
+      "note": "代词“它”指代景区。",
+      "actual_trigger": true,
+      "rewritten": "中国朝鲜族民俗园的开放时间是几点？",
+      "latency_s": 0.32,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：它的开放时间是几点？\n🔗 [指代消解] 改写：中国朝鲜族民俗园的开放时间是几点？\n",
+      "keyword_hit": [
+        "中国朝鲜族民俗园",
+        "开放时间"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 3,
+      "category": "代词指代",
+      "query": "这家店人均消费多少？",
+      "expected_trigger": true,
+      "expected_resolved": "丰茂烤串（延吉总店）人均消费多少？",
+      "expected_keywords": [
+        "丰茂烤串",
+        "人均"
+      ],
+      "ground_truth": [
+        "指代对象=丰茂烤串（延吉总店）",
+        "“这家店”需替换为具体店名"
+      ],
+      "note": "“这家店”为近指代词，历史中出现具体店名。",
+      "actual_trigger": true,
+      "rewritten": "丰茂烤串（延吉总店）人均消费多少？",
+      "latency_s": 0.32,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：这家店人均消费多少？\n🔗 [指代消解] 改写：丰茂烤串（延吉总店）人均消费多少？\n",
+      "keyword_hit": [
+        "丰茂烤串",
+        "人均"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 4,
+      "category": "代词指代",
+      "query": "那里爬山需要多长时间？",
+      "expected_trigger": true,
+      "expected_resolved": "帽儿山国家森林公园爬山需要多长时间？",
+      "expected_keywords": [
+        "帽儿山",
+        "爬山"
+      ],
+      "ground_truth": [
+        "指代对象=帽儿山国家森林公园",
+        "“那里”替换为景区名"
+      ],
+      "note": "处所代词“那里”。",
+      "actual_trigger": true,
+      "rewritten": "去帽儿山国家森林公园爬山需要多长时间？",
+      "latency_s": 1.06,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：那里爬山需要多长时间？\n🔗 [指代消解] 改写：去帽儿山国家森林公园爬山需要多长时间？\n",
+      "keyword_hit": [
+        "帽儿山",
+        "爬山"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 5,
+      "category": "省略",
+      "query": "打车大概多少钱？",
+      "expected_trigger": true,
+      "expected_resolved": "延吉西站到市区打车大概多少钱？",
+      "expected_keywords": [
+        "延吉西站",
+        "打车",
+        "多少钱"
+      ],
+      "ground_truth": [
+        "省略起点与终点=延吉西站到市区",
+        "补全打车费用问句"
+      ],
+      "note": "主语/起终点省略，承接上一轮交通话题。",
+      "actual_trigger": true,
+      "rewritten": "延吉西站打车到延吉市区大概多少钱？",
+      "latency_s": 0.361,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：打车大概多少钱？\n🔗 [指代消解] 改写：延吉西站打车到延吉市区大概多少钱？\n",
+      "keyword_hit": [
+        "延吉西站",
+        "打车",
+        "多少钱"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 6,
+      "category": "省略",
+      "query": "学生票呢？",
+      "expected_trigger": true,
+      "expected_resolved": "长白山北坡景区学生票多少钱？",
+      "expected_keywords": [
+        "长白山北坡",
+        "学生票"
+      ],
+      "ground_truth": [
+        "省略问句谓语与对象",
+        "补全为长白山北坡学生票价格"
+      ],
+      "note": "极简承接短句“学生票呢？”，依赖上文景区与票价话题。",
+      "actual_trigger": true,
+      "rewritten": "长白山北坡景区学生票多少钱？",
+      "latency_s": 0.352,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：学生票呢？\n🔗 [指代消解] 改写：长白山北坡景区学生票多少钱？\n",
+      "keyword_hit": [
+        "长白山北坡",
+        "学生票"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 7,
+      "category": "承接追问",
+      "query": "具体地址在哪？",
+      "expected_trigger": true,
+      "expected_resolved": "延边大学附近推荐美食的具体地址在哪？",
+      "expected_keywords": [
+        "延边大学",
+        "地址"
+      ],
+      "ground_truth": [
+        "承接上文“延边大学附近美食”",
+        "补全为询问这些美食/街区地址"
+      ],
+      "note": "承接追问地址，句中无实体。",
+      "actual_trigger": true,
+      "rewritten": "延边大学附近冷面、烤肉、米肠、部队火锅这些美食的具体地址在哪？",
+      "latency_s": 0.725,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：具体地址在哪？\n🔗 [指代消解] 改写：延边大学附近冷面、烤肉、米肠、部队火锅这些美食的具体地址在哪？\n",
+      "keyword_hit": [
+        "延边大学",
+        "地址"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 8,
+      "category": "承接追问",
+      "query": "人均呢？",
+      "expected_trigger": true,
+      "expected_resolved": "丰茂烤串人均多少？",
+      "expected_keywords": [
+        "丰茂烤串",
+        "人均"
+      ],
+      "ground_truth": [
+        "承接上文烤肉店推荐",
+        "补全为询问推荐店人均消费"
+      ],
+      "note": "“人均呢”为典型省略承接，模型可任选上文首推店，关键词以首推店为准。",
+      "actual_trigger": true,
+      "rewritten": "丰茂烤串（延吉总店）和东方烤肉的人均消费是多少？",
+      "latency_s": 0.303,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：人均呢？\n🔗 [指代消解] 改写：丰茂烤串（延吉总店）和东方烤肉的人均消费是多少？\n",
+      "keyword_hit": [
+        "丰茂烤串",
+        "人均"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 9,
+      "category": "跨句指代",
+      "query": "它的门票怎么买？",
+      "expected_trigger": true,
+      "expected_resolved": "长白山北坡景区门票怎么买？",
+      "expected_keywords": [
+        "长白山北坡",
+        "门票"
+      ],
+      "ground_truth": [
+        "跨两轮对话指代长白山北坡",
+        "“它”替换为景区名"
+      ],
+      "note": "历史超过 2 轮，指代对象在更早的用户句中。",
+      "actual_trigger": true,
+      "rewritten": "长白山北坡的门票怎么买？",
+      "latency_s": 0.483,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：它的门票怎么买？\n🔗 [指代消解] 改写：长白山北坡的门票怎么买？\n",
+      "keyword_hit": [
+        "长白山北坡",
+        "门票"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 10,
+      "category": "跨句指代",
+      "query": "它附近有什么吃饭的地方？",
+      "expected_trigger": true,
+      "expected_resolved": "中国朝鲜族民俗园附近有什么吃饭的地方？",
+      "expected_keywords": [
+        "民俗园",
+        "吃饭"
+      ],
+      "ground_truth": [
+        "跨句指代民俗园",
+        "补全为民俗园周边餐饮"
+      ],
+      "note": "多轮后“它”指代最近讨论的民俗园。",
+      "actual_trigger": true,
+      "rewritten": "中国朝鲜族民俗园附近有什么吃饭的地方？",
+      "latency_s": 0.355,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：它附近有什么吃饭的地方？\n🔗 [指代消解] 改写：中国朝鲜族民俗园附近有什么吃饭的地方？\n",
+      "keyword_hit": [
+        "民俗园",
+        "吃饭"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 11,
+      "category": "代词指代",
+      "query": "该馆周一开放吗？",
+      "expected_trigger": true,
+      "expected_resolved": "延吉博物馆周一开放吗？",
+      "expected_keywords": [
+        "延吉博物馆",
+        "周一"
+      ],
+      "ground_truth": [
+        "“该馆”=延吉博物馆",
+        "补全为周一是否开放"
+      ],
+      "note": "书面指示代词“该馆”，命中 _ANAPHORA_RE 的“该”。",
+      "actual_trigger": true,
+      "rewritten": "延吉博物馆周一开放吗？",
+      "latency_s": 0.231,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：该馆周一开放吗？\n🔗 [指代消解] 改写：延吉博物馆周一开放吗？\n",
+      "keyword_hit": [
+        "延吉博物馆",
+        "周一"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 12,
+      "category": "省略",
+      "query": "大概多久能到？",
+      "expected_trigger": true,
+      "expected_resolved": "从延吉到长白山北坡坐车大概多久能到？",
+      "expected_keywords": [
+        "延吉",
+        "长白山北坡",
+        "多久"
+      ],
+      "ground_truth": [
+        "省略路线起终点与交通方式",
+        "补全为该行程耗时"
+      ],
+      "note": "省略承接，问句无主语与路线实体。",
+      "actual_trigger": true,
+      "rewritten": "从延吉到长白山北坡坐车大概多久能到？",
+      "latency_s": 0.354,
+      "returned_original": false,
+      "rewrite_stdout": "🔗 [指代消解] 原句：大概多久能到？\n🔗 [指代消解] 改写：从延吉到长白山北坡坐车大概多久能到？\n",
+      "keyword_hit": [
+        "延吉",
+        "长白山北坡",
+        "多久"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": true,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 13,
+      "category": "负例-完整句",
+      "query": "延吉市服务大楼冷面的营业时间是几点？",
+      "expected_trigger": false,
+      "expected_resolved": "延吉市服务大楼冷面的营业时间是几点？",
+      "expected_keywords": [
+        "服务大楼",
+        "冷面",
+        "营业时间"
+      ],
+      "ground_truth": [
+        "句中已含完整主体，无代词/省略信号，不应触发改写"
+      ],
+      "note": "负例：含完整实体且未命中指代正则，needs_rewrite 应为 False。",
+      "actual_trigger": false,
+      "rewritten": "延吉市服务大楼冷面的营业时间是几点？",
+      "latency_s": 0.0,
+      "returned_original": true,
+      "rewrite_stdout": "",
+      "keyword_hit": [
+        "服务大楼",
+        "冷面",
+        "营业时间"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": false,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 14,
+      "category": "负例-完整句",
+      "query": "延吉西站到帽儿山国家森林公园的距离",
+      "expected_trigger": false,
+      "expected_resolved": "延吉西站到帽儿山国家森林公园的距离",
+      "expected_keywords": [
+        "延吉西站",
+        "帽儿山"
+      ],
+      "ground_truth": [
+        "完整路线问句，无指代信号词，不应触发改写"
+      ],
+      "note": "负例：刻意避开“多少/在哪/呢”等触发词，且长度超过短句阈值。",
+      "actual_trigger": false,
+      "rewritten": "延吉西站到帽儿山国家森林公园的距离",
+      "latency_s": 0.0,
+      "returned_original": true,
+      "rewrite_stdout": "",
+      "keyword_hit": [
+        "延吉西站",
+        "帽儿山"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": false,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 15,
+      "category": "负例-完整句",
+      "query": "中国朝鲜族民俗园门票政策",
+      "expected_trigger": false,
+      "expected_resolved": "中国朝鲜族民俗园门票政策",
+      "expected_keywords": [
+        "中国朝鲜族民俗园",
+        "门票"
+      ],
+      "ground_truth": [
+        "名词性完整短语，含明确主体，不应触发改写"
+      ],
+      "note": "负例：长度≤14 但命中 _COMPLETE_HINT_RE（民俗园），不触发短句承接。",
+      "actual_trigger": false,
+      "rewritten": "中国朝鲜族民俗园门票政策",
+      "latency_s": 0.0,
+      "returned_original": true,
+      "rewrite_stdout": "",
+      "keyword_hit": [
+        "中国朝鲜族民俗园",
+        "门票"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": false,
+      "correct": true,
+      "fallback_reason": null
+    },
+    {
+      "id": 16,
+      "category": "负例-无历史",
+      "query": "那他的人均多少钱？",
+      "expected_trigger": false,
+      "expected_resolved": "那他的人均多少钱？",
+      "expected_keywords": [
+        "人均"
+      ],
+      "ground_truth": [
+        "无历史用户轮次，needs_rewrite 直接返回 False，不调用 LLM"
+      ],
+      "note": "负例：history 为空，历史门控拦截，避免无上文误改写。",
+      "actual_trigger": false,
+      "rewritten": "那他的人均多少钱？",
+      "latency_s": 0.0,
+      "returned_original": true,
+      "rewrite_stdout": "",
+      "keyword_hit": [
+        "人均"
+      ],
+      "keyword_coverage": 1.0,
+      "trigger_match": true,
+      "changed": false,
+      "correct": true,
+      "fallback_reason": null
+    }
+  ],
+  "reproduce": {
+    "host_shell": "PowerShell（HHH, <project-root>）",
+    "commands": [
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp <project-root>\\eval yanji_agent_api:/app/eval_bench",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" exec -w /app yanji_agent_api python eval_bench/eval_coref_compare.py",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp yanji_agent_api:/app/eval_bench/eval_coref_compare.json <project-root>\\eval\\eval_coref_compare.json"
+    ],
+    "optional_args": "--chat-limit 6 --base-url http://localhost:8000 --timeout 180 --out /app/eval_bench/eval_coref_compare.json",
+    "note": "直接 import core.rewrite 在容器内运行；--chat-limit>0 时额外经 /chat SSE 跑端到端辅助对比，会产生后端记忆抽取等服务侧副作用（与正式问答一致）。"
+  }
+}

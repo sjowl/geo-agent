@@ -1,0 +1,48 @@
+# ======================================================================
+# geo-agent 生产化 override（#生产化 路线图，2026-12-18）
+# ----------------------------------------------------------------------
+# 用法（在 docker-compose.yml 基础上叠加）：
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d api
+#
+# 与路线图逐项对应：
+#   第 2 项 多 worker/多副本   → gunicorn + uvloop，--workers 4
+#   第 4 项 默认开启+分级权限  → PROD_MODE=true（AUTH_TOKEN 必填，fail-closed）
+#   第 6 项 高频问句复用       → SEMCACHE_ENABLED=true（Redis 语义缓存）
+#   第 7 项 落盘+导出+SLO      → TRACE_SINK_PATH（trace JSONL）+ LOG_FORMAT=json
+#
+# 硬性前提（不满足会启动失败或行为退化，故意的 fail-closed）：
+#   1) .env 必须配置 AUTH_TOKEN=<长随机串>（PROD_MODE 下缺失直接拒启）；
+#   2) 多 worker 必须配套 PG：.env 配 DATABASE_URL，并启用
+#      STATE_BACKEND=postgres + CHECKPOINTER_BACKEND=postgres
+#      （本地可用 docker compose --profile distributed up -d postgres redis）；
+#   3) Redis：.env 配 REDIS_URL（配额与语义缓存跨 worker 汇聚都靠它）。
+# ======================================================================
+
+services:
+  api:
+    command:
+      [
+        "gunicorn", "fastapi_server:app",
+        "-k", "uvicorn.workers.UvicornWorker",
+        "--loop", "uvloop",
+        "-w", "4",
+        "--bind", "0.0.0.0:8000",
+        "--timeout", "300",
+        "--graceful-timeout", "30",
+        "--access-logfile", "-",
+      ]
+    environment:
+      # 第 4 项：鉴权强制开启；AUTH_TOKEN 未配置时服务拒绝启动
+      PROD_MODE: "true"
+      AUTH_ENABLED: "true"
+      # 第 7 项：结构化日志（含 trace_id）+ trace 落 JSONL（state 卷持久化）
+      LOG_FORMAT: "json"
+      TRACE_SINK_PATH: "/app/state/traces.jsonl"
+      # 第 6 项：语义缓存（Redis 向量近邻 0.95）+ 检索级 TTL 缓存
+      SEMCACHE_ENABLED: "true"
+      CONTENT_SAFETY_MODE: "rule"   # 可改 llm 叠加模型复审
+      # 多 worker 下 memory.json（单机文件）不再写入，画像一律走 store，防跨进程覆盖
+      MEMORY_JSON_ENABLED: "false"
+      # 第 1 项配套：状态与 checkpoint 落 PG（多实例/多 worker 共享）。需 .env 有 DATABASE_URL。
+      STATE_BACKEND: "postgres"
+      CHECKPOINTER_BACKEND: "postgres"

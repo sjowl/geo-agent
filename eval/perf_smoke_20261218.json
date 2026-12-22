@@ -1,0 +1,698 @@
+{
+  "task": "#16/#24 perf smoke (MultiQuery/Embedding/Reranker)",
+  "timestamp": "2026-12-18T09:05:13+08:00",
+  "container": "perf-smoke",
+  "image": "yanji-geo-agent:latest",
+  "python_version": "3.10.22",
+  "cwd": "/app",
+  "dataset_path": "/app/eval_bench/eval_dataset.json",
+  "dataset_sha256": "a47d0cd310e56645d1059325a57d9583d78d41f91411b9ff38ec1f56a8861412",
+  "baseline_path": "/app/eval_bench/eval_retrieval_compare.json",
+  "baseline_sha256": "f918bf2119808cbb03d6e17ad6368472546ebab30e63bba59f25ab2e06ef29cd",
+  "env_snapshot_redacted": {
+    "HF_ENDPOINT": "https://hf-mirror.com",
+    "CHROMA_API_IMPL": "chromadb.api.rust.RustBindingsAPI",
+    "PYTHONPATH": "/root/.local/lib/python3.10/site-packages",
+    "DEEPSEEK_API_KEY_present": true,
+    "EMBEDDING_API_KEY_present": false,
+    "AUTH_TOKEN_present": false
+  },
+  "commands": [
+    {
+      "step": "py_compile",
+      "command": "python -m py_compile core/rag.py core/reranker.py fastapi_server.py core/agent.py",
+      "exit_code": 0
+    },
+    {
+      "step": "baseline_65_basic",
+      "command": "in-process base_retriever.invoke x65",
+      "exit_code": 0
+    },
+    {
+      "step": "mq_on_off_sample",
+      "command": "retrieve_documents(need_multiquery=False/True) x8",
+      "exit_code": 0
+    },
+    {
+      "step": "degradation_cases",
+      "command": "python _perf_smoke.py --case <name> x5",
+      "exit_code": 0
+    }
+  ],
+  "compile_import": {
+    "files": {
+      "core/rag.py": {
+        "ok": true,
+        "size": 18700
+      },
+      "core/reranker.py": {
+        "ok": true,
+        "size": 9307
+      },
+      "fastapi_server.py": {
+        "ok": true,
+        "size": 40034
+      },
+      "core/agent.py": {
+        "ok": true,
+        "size": 55568
+      }
+    },
+    "all_ok": true,
+    "import_ok": true,
+    "defaults": {
+      "MULTIQUERY_ENABLED": false,
+      "MULTIQUERY_MAX_PER_QUERY": 3,
+      "EMBEDDING_BACKEND": "local",
+      "RERANKER_ENABLED": false,
+      "RERANKER_MODEL": "BAAI/bge-reranker-v2-m3",
+      "embedding_class": "HuggingFaceEmbeddings",
+      "chroma_collection_count": 347,
+      "base_retriever_k": 8,
+      "has_base_retriever": true,
+      "has_multi_query_retriever": true,
+      "has_final_retriever": true,
+      "has_retrieve_documents": true,
+      "has_rag_search_override": true,
+      "import_stdout_tail": "🚀 发现本地向量库，直接加载！\n✅ [#11] SqliteSaver checkpointer 已启用：/app/state/checkpoints.db\n"
+    }
+  },
+  "baseline_65": {
+    "executed": true,
+    "n_dataset": 65,
+    "aggregate": {
+      "n_valid": 65,
+      "recall@1": 0.7982,
+      "recall@3": 0.9608,
+      "recall@5": 0.9685,
+      "mrr@5": 0.9923,
+      "latency_s_mean": 0.0232,
+      "latency_s_total": 1.508,
+      "errors": 0
+    },
+    "baseline_reference": {
+      "n_valid": 65,
+      "recall@1": 0.7982,
+      "recall@3": 0.9608,
+      "recall@5": 0.9685,
+      "mrr@5": 0.9923,
+      "latency_s_mean": 0.0233,
+      "latency_s_total": 1.513,
+      "sample_hit_rate@5": 1.0,
+      "avg_hit_entities@5": 3.246,
+      "n_docs_returned_mean": 8.0
+    },
+    "comparison": {
+      "recall@1": {
+        "actual": 0.7982,
+        "baseline": 0.7982,
+        "delta": 0.0
+      },
+      "recall@3": {
+        "actual": 0.9608,
+        "baseline": 0.9608,
+        "delta": 0.0
+      },
+      "recall@5": {
+        "actual": 0.9685,
+        "baseline": 0.9685,
+        "delta": 0.0
+      },
+      "mrr@5": {
+        "actual": 0.9923,
+        "baseline": 0.9923,
+        "delta": 0.0
+      },
+      "latency_s_mean": {
+        "actual": 0.0232,
+        "baseline": 0.0233,
+        "delta": -0.0001
+      }
+    },
+    "pass": true,
+    "sample_rows": [
+      {
+        "id": 1,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_s": 0.2212,
+        "error": null
+      },
+      {
+        "id": 2,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_s": 0.0265,
+        "error": null
+      },
+      {
+        "id": 3,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_s": 0.0242,
+        "error": null
+      },
+      {
+        "id": 4,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_s": 0.0219,
+        "error": null
+      },
+      {
+        "id": 5,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_s": 0.026,
+        "error": null
+      }
+    ]
+  },
+  "mq_on_off": {
+    "executed": true,
+    "sample_ids": [
+      1,
+      5,
+      10,
+      15,
+      20,
+      30,
+      40,
+      50
+    ],
+    "samples": [
+      {
+        "id": 1,
+        "question": "中国朝鲜族民俗园在哪里？需要门票吗？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": 3,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0195
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "中国朝鲜族民俗园在哪里？需要门票吗？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.61,
+            "error": null,
+            "subqueries": [
+              "1. 中国朝鲜族民俗园的具体位置在哪里？",
+              "2. 中国朝鲜族民俗园参观需要购买门票吗？",
+              "3. 中国朝鲜族民俗园的地址和门票信息是什么？"
+            ]
+          },
+          "n_docs": 10,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": 3,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.7021
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 5,
+        "question": "从延吉怎么去长白山北坡？大概要多久？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": 5,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0231
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "从延吉怎么去长白山北坡？大概要多久？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.683,
+            "error": null,
+            "subqueries": [
+              "1. 延吉到长白山北坡的交通方式有哪些？  ",
+              "2. 从延吉出发去长白山北坡怎么走最方便？需要多长时间？  ",
+              "3. 延吉到长白山北坡景区怎么坐车？路程大概几个小时？"
+            ]
+          },
+          "n_docs": 12,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 5,
+            "total_entities": 5,
+            "recall@3": 1.0,
+            "hit_entities@3": 5,
+            "recall@5": 1.0,
+            "hit_entities@5": 5,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.7811
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 10,
+        "question": "布尔哈通河穿城而过，延吉沿河有哪些夜景？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": 3,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0207
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "布尔哈通河穿城而过，延吉沿河有哪些夜景？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.85,
+            "error": null,
+            "subqueries": [
+              "1. 延吉布尔哈通河沿岸夜晚有哪些值得观赏的灯光景观和夜景打卡点？",
+              "2. 布尔哈通河穿延吉市区而过，河边夜间散步能看到哪些特色夜景和城市风光？",
+              "3. 延吉市布尔哈通河两岸的夜景亮化工程有哪些看点，晚上沿河有哪些适合游玩的夜景区域？"
+            ]
+          },
+          "n_docs": 11,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": 3,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.9516
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 15,
+        "question": "延吉市区有哪些免费的公园和博物馆？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 0.6667,
+            "hit_entities@3": 2,
+            "recall@5": 0.6667,
+            "hit_entities@5": 2,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0217
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "延吉市区有哪些免费的公园和博物馆？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.455,
+            "error": null,
+            "subqueries": [
+              "1. 延吉市有哪些不需要门票的公园可以游玩？",
+              "2. 延吉市区免费开放的博物馆有哪些？",
+              "3. 延吉市内哪些公园和博物馆是免费参观的？"
+            ]
+          },
+          "n_docs": 18,
+          "metrics": {
+            "recall@1": 0.3333,
+            "hit_entities@1": 1,
+            "total_entities": 3,
+            "recall@3": 0.3333,
+            "hit_entities@3": 1,
+            "recall@5": 0.6667,
+            "hit_entities@5": 2,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.5523
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 20,
+        "question": "打糕是什么小吃？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": 4,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.021
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "打糕是什么小吃？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.427,
+            "error": null,
+            "subqueries": [
+              "1. 打糕是一种什么样的传统小吃？  ",
+              "2. 打糕这种小吃有什么特点和制作方式？  ",
+              "3. 打糕属于哪类地方特色小吃？"
+            ]
+          },
+          "n_docs": 12,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": 4,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.5182
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 30,
+        "question": "朝鲜族饮食有什么特点？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": 4,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0191
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "朝鲜族饮食有什么特点？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.49,
+            "error": null,
+            "subqueries": [
+              "1. 朝鲜族传统饮食有哪些主要特色和风味？",
+              "2. 朝鲜族饮食文化有什么独特之处？",
+              "3. 朝鲜族日常饮食习惯和代表菜肴有什么特点？"
+            ]
+          },
+          "n_docs": 10,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 4,
+            "total_entities": 4,
+            "recall@3": 1.0,
+            "hit_entities@3": 4,
+            "recall@5": 1.0,
+            "hit_entities@5": 4,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.5821
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 40,
+        "question": "延吉当地人主要说什么语言？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": 3,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0224
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "延吉当地人主要说什么语言？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.583,
+            "error": null,
+            "subqueries": [
+              "延吉当地人日常交流主要使用什么语言？",
+              "延吉市居民通常讲哪种语言？",
+              "在延吉，本地人主要说哪种语言？"
+            ]
+          },
+          "n_docs": 14,
+          "metrics": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": 3,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.6734
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      },
+      {
+        "id": 50,
+        "question": "延吉有哪些适合亲子游玩的景点？",
+        "off": {
+          "mq_calls": 0,
+          "docs_identical_to_basic": true,
+          "n_docs": 8,
+          "metrics": {
+            "recall@1": 0.8,
+            "hit_entities@1": 4,
+            "total_entities": 5,
+            "recall@3": 0.8,
+            "hit_entities@3": 4,
+            "recall@5": 0.8,
+            "hit_entities@5": 4,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.0216
+          },
+          "meta_multiquery_enabled": false
+        },
+        "on": {
+          "mq_calls": 1,
+          "mq_record": {
+            "question": "延吉有哪些适合亲子游玩的景点？",
+            "n_subqueries": 3,
+            "llm_latency_s": 0.465,
+            "error": null,
+            "subqueries": [
+              "1. 延吉亲子游推荐去哪些景点玩？",
+              "2. 延吉有哪些适合带孩子一起游玩的旅游景点？",
+              "3. 延吉家庭出游适合去哪些景点？"
+            ]
+          },
+          "n_docs": 10,
+          "metrics": {
+            "recall@1": 0.8,
+            "hit_entities@1": 4,
+            "total_entities": 5,
+            "recall@3": 0.8,
+            "hit_entities@3": 4,
+            "recall@5": 0.8,
+            "hit_entities@5": 4,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "latency_s": 0.5519
+          },
+          "meta_multiquery_enabled": true
+        },
+        "error": null
+      }
+    ],
+    "aggregate": {
+      "n_samples": 8,
+      "off_zero_mq_calls": true,
+      "on_all_have_subqueries": true,
+      "on_subquery_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "on_llm_latency_s_mean": 0.57,
+      "on_errors": []
+    },
+    "pass": true
+  },
+  "degradation_cases": {
+    "local_default_ok": {
+      "case": "local_default_ok",
+      "pass": true,
+      "embedding_class": "HuggingFaceEmbeddings",
+      "embedding_dim": 512,
+      "mq_default": false,
+      "embedding_backend": "local",
+      "reranker_enabled": false,
+      "chroma_collection_count": 347,
+      "has_final_retriever": true,
+      "subprocess_exit_code": 0,
+      "stdout_tail": "🚀 发现本地向量库，直接加载！\nCASE_RESULT_JSON {\"case\": \"local_default_ok\", \"pass\": true, \"embedding_class\": \"HuggingFaceEmbeddings\", \"embedding_dim\": 512, \"mq_default\": false, \"embedding_backend\": \"local\", \"reranker_enabled\": false, \"chroma_collection_count\": 347, \"has_final_retriever\": true}\n",
+      "stderr_tail": ""
+    },
+    "http_bad": {
+      "case": "http_bad",
+      "pass": true,
+      "exception_type": "RuntimeError",
+      "message": "[EMBEDDING_BACKEND=http] 连接失败 http://127.0.0.1:9/v1/embeddings：ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\'127.0.0.1\\', port=9): Max retries exceeded with url: /v1/embeddings (Caused by NewConnectionError(\"HTTPConnection(host=\\'127.0.0.1\\', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))'))；请检查 EMBEDDING_BASE_URL、网络与代理设置。",
+      "subprocess_exit_code": 0,
+      "stdout_tail": "🚀 发现本地向量库，直接加载！\n⚠️ [#24] HTTP 嵌入维度探测失败（不阻断导入，首次检索时将再次报错）：RuntimeError('[EMBEDDING_BACKEND=http] 连接失败 http://127.0.0.1:9/v1/embeddings：ConnectionError(MaxRetryError(\\'HTTPConnectionPool(host=\\\\\\'127.0.0.1\\\\\\', port=9): Max retries exceeded with url: /v1/embeddings (Caused by NewConnectionError(\"HTTPConnection(host=\\\\\\'127.0.0.1\\\\\\', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))\\'))；请检查 EMBEDDING_BASE_URL、网络与代理设置。')\nCASE_RESULT_JSON {\"case\": \"http_bad\", \"pass\": true, \"exception_type\": \"RuntimeError\", \"message\": \"[EMBEDDING_BACKEND=http] 连接失败 http://127.0.0.1:9/v1/embeddings：ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\\\'127.0.0.1\\\\', port=9): Max retries exceeded with url: /v1/embeddings (Caused by NewConnectionError(\\\"HTTPConnection(host=\\\\'127.0.0.1\\\\', port=9): Failed to establish a new connection: [Errno 111] Connection refused\\\"))'))；请检查 EMBEDDING_BASE_URL、网络与代理设置。\"}\n",
+      "stderr_tail": ""
+    },
+    "onnx_no_runtime": {
+      "case": "onnx_no_runtime",
+      "pass": true,
+      "exception_type": "RuntimeError",
+      "message": "[EMBEDDING_BACKEND=onnx] onnxruntime 已安装，但本版本尚未内置 ONNX 嵌入模型加载逻辑，请改用 EMBEDDING_BACKEND=local 或 http。",
+      "branch": "reserved_branch",
+      "subprocess_exit_code": 0,
+      "stdout_tail": "CASE_RESULT_JSON {\"case\": \"onnx_no_runtime\", \"pass\": true, \"exception_type\": \"RuntimeError\", \"message\": \"[EMBEDDING_BACKEND=onnx] onnxruntime 已安装，但本版本尚未内置 ONNX 嵌入模型加载逻辑，请改用 EMBEDDING_BACKEND=local 或 http。\", \"branch\": \"reserved_branch\"}\n",
+      "stderr_tail": "\u001b[0;93m2026-12-18 09:05:40.862443818 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: \"/sys/class/drm/card0/device/vendor\"\u001b[m\n"
+    },
+    "reranker_offline": {
+      "case": "reranker_offline",
+      "pass": true,
+      "backend": null,
+      "model": null,
+      "reranker_degraded": true,
+      "reason": "init_failed:OSError(\"We couldn't connect to 'https://hf-mirror.com' to load the files, and couldn't find them in the cached files.\\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.\")",
+      "n_in": 2,
+      "n_out": 2,
+      "order_preserved": true,
+      "subprocess_exit_code": 0,
+      "stdout_tail": "CASE_RESULT_JSON {\"case\": \"reranker_offline\", \"pass\": true, \"backend\": null, \"model\": null, \"reranker_degraded\": true, \"reason\": \"init_failed:OSError(\\\"We couldn't connect to 'https://hf-mirror.com' to load the files, and couldn't find them in the cached files.\\\\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.\\\")\", \"n_in\": 2, \"n_out\": 2, \"order_preserved\": true}\n",
+      "stderr_tail": ""
+    },
+    "reranker_http_bad": {
+      "case": "reranker_http_bad",
+      "pass": true,
+      "backend": "http",
+      "model": "perf-fake",
+      "reranker_degraded": true,
+      "reason": "predict_failed:ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\'127.0.0.1\\', port=9): Max retries exceeded with url: /rerank (Caused by NewConnectionError(\"HTTPConnection(host=\\'127.0.0.1\\', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))'))",
+      "n_in": 2,
+      "n_out": null,
+      "order_preserved": true,
+      "subprocess_exit_code": 0,
+      "stdout_tail": "CASE_RESULT_JSON {\"case\": \"reranker_http_bad\", \"pass\": true, \"backend\": \"http\", \"model\": \"perf-fake\", \"reranker_degraded\": true, \"reason\": \"predict_failed:ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\\\'127.0.0.1\\\\', port=9): Max retries exceeded with url: /rerank (Caused by NewConnectionError(\\\"HTTPConnection(host=\\\\'127.0.0.1\\\\', port=9): Failed to establish a new connection: [Errno 111] Connection refused\\\"))'))\", \"n_in\": 2, \"n_out\": null, \"order_preserved\": true}\n",
+      "stderr_tail": ""
+    }
+  },
+  "dependency_verification": {
+    "onnxruntime": {
+      "source": "host 侧独立 --rm 临时容器 pip install（tuna 镜像），容器销毁即净，运行镜像未变更",
+      "version": null,
+      "pip_exit_code": null,
+      "import_in_smoke_container": "1.23.2"
+    },
+    "sentence_transformers": "主 requirements.txt 固定 2.7.0，镜像内置（reranker 本地后端复用，不重复 pin）",
+    "requests": "主 requirements.txt 固定 2.34.2，镜像内置（HTTP embedding/rerank 复用，不引入 httpx）"
+  },
+  "errors": [],
+  "overall_pass": true,
+  "python_exit_code": 0,
+  "notes": [
+    "本脚本在 --rm 临时容器内运行，未在运行中的 yanji_agent_api 容器内 pip install；",
+    "默认配置（MULTIQUERY_ENABLED=false/EMBEDDING_BACKEND=local/RERANKER_ENABLED=false）下不发起改写 LLM 与 reranker 调用；",
+    "65 条基线为本地 BGE + 持久化 chroma 的 basic 路径，与 eval_retrieval_compare.json 同口径；差值允许小幅波动，判定阈值 R@5/MRR ±0.02；",
+    "MQ 小样本仅调用检索改写 LLM（DeepSeek），未调用回答 LLM，未发起 /chat；",
+    "降级用例均在独立子进程中以隔离环境变量运行，不污染主进程模块级后端；",
+    "onnxruntime 1.23.2 的安装/导入验证在独立 --rm 容器完成（见 dependency_verification）；本镜像实测已内置 1.23.2，onnx 用例走 reserved_branch（已安装但预留加载逻辑未实现），未安装分支仅在无该包环境触发；",
+    "#16 未获 restart 授权：现网 uvicorn 仍运行 #23 代码，本轮改动需用户授权 restart 后生效；默认关闭故行为无变化。"
+  ],
+  "elapsed_s": 32.42
+}

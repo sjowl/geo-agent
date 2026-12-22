@@ -1,0 +1,222 @@
+{
+  "task": "#15c static checks (live pull blocked)",
+  "timestamp": "2026-12-17T20:50:09.819855+08:00",
+  "checks": {
+    "compose": {
+      "main_services": [
+        "api",
+        "geo-agent",
+        "postgres",
+        "redis"
+      ],
+      "postgres_image": "postgres:16-alpine",
+      "redis_image": "redis:7-alpine",
+      "postgres_profiles": [
+        "distributed"
+      ],
+      "redis_profiles": [
+        "distributed"
+      ],
+      "postgres_healthcheck": true,
+      "redis_healthcheck": true,
+      "postgres_ports": [
+        "127.0.0.1:55432:5432"
+      ],
+      "redis_ports": [
+        "127.0.0.1:6380:6379"
+      ],
+      "top_volumes": [
+        "geo_dist_pgdata",
+        "geo_dist_redisdata"
+      ],
+      "override_services": [
+        "api",
+        "postgres",
+        "redis"
+      ]
+    },
+    "schema_alignment": {
+      "tables": [
+        {
+          "table": "memory_snapshots",
+          "in_store_schema": true,
+          "in_init_sql": true,
+          "columns_store": [
+            "memory_json",
+            "session_id",
+            "updated_at"
+          ],
+          "columns_sql": [
+            "memory_json",
+            "session_id",
+            "updated_at"
+          ],
+          "only_in_store": [],
+          "only_in_sql": [],
+          "type_diff": [],
+          "match": true
+        },
+        {
+          "table": "messages",
+          "in_store_schema": true,
+          "in_init_sql": true,
+          "columns_store": [
+            "content",
+            "created_at",
+            "id",
+            "meta_json",
+            "role",
+            "session_id"
+          ],
+          "columns_sql": [
+            "content",
+            "created_at",
+            "id",
+            "meta_json",
+            "role",
+            "session_id"
+          ],
+          "only_in_store": [],
+          "only_in_sql": [],
+          "type_diff": [],
+          "match": true
+        },
+        {
+          "table": "pending_reviews",
+          "in_store_schema": true,
+          "in_init_sql": true,
+          "columns_store": [
+            "approved",
+            "created_at",
+            "destination",
+            "duration_hours",
+            "expires_at",
+            "origin",
+            "payload_json",
+            "query",
+            "resolved_at",
+            "review_id",
+            "session_id",
+            "status"
+          ],
+          "columns_sql": [
+            "approved",
+            "created_at",
+            "destination",
+            "duration_hours",
+            "expires_at",
+            "origin",
+            "payload_json",
+            "query",
+            "resolved_at",
+            "review_id",
+            "session_id",
+            "status"
+          ],
+          "only_in_store": [],
+          "only_in_sql": [],
+          "type_diff": [],
+          "match": true
+        },
+        {
+          "table": "review_audit",
+          "in_store_schema": true,
+          "in_init_sql": true,
+          "columns_store": [
+            "approved",
+            "created_at",
+            "destination",
+            "duration_hours",
+            "id",
+            "origin",
+            "query",
+            "resolved_at",
+            "review_id",
+            "session_id",
+            "source"
+          ],
+          "columns_sql": [
+            "approved",
+            "created_at",
+            "destination",
+            "duration_hours",
+            "id",
+            "origin",
+            "query",
+            "resolved_at",
+            "review_id",
+            "session_id",
+            "source"
+          ],
+          "only_in_store": [],
+          "only_in_sql": [],
+          "type_diff": [],
+          "match": true
+        },
+        {
+          "table": "sessions",
+          "in_store_schema": true,
+          "in_init_sql": true,
+          "columns_store": [
+            "created_at",
+            "meta_json",
+            "session_id",
+            "title",
+            "updated_at"
+          ],
+          "columns_sql": [
+            "created_at",
+            "meta_json",
+            "session_id",
+            "title",
+            "updated_at"
+          ],
+          "only_in_store": [],
+          "only_in_sql": [],
+          "type_diff": [],
+          "match": true
+        }
+      ],
+      "all_match": true
+    },
+    "requirements_optional": {
+      "entries": [
+        "psycopg[binary]>=3.2,<4",
+        "redis>=5.0,<9",
+        "langgraph-checkpoint-postgres>=3.0,<4",
+        "PyJWT>=2.9,<3"
+      ],
+      "count": 4
+    },
+    "env_example": {
+      "keys": [
+        "DEEPSEEK_API_KEY",
+        "AMAP_KEY",
+        "QWEATHER_KEY",
+        "QWEATHER_HOST",
+        "STATE_DB",
+        "VISION_MODEL",
+        "VISION_API_KEY",
+        "VISION_BASE_URL",
+        "STATE_BACKEND",
+        "DATABASE_URL",
+        "STATE_DATABASE_URL",
+        "CHECKPOINTER_BACKEND",
+        "STATE_LOCK_BACKEND",
+        "REDIS_URL",
+        "AUTH_ENABLED",
+        "AUTH_TOKEN",
+        "AUTH_JWT_SECRET",
+        "AUTH_JWT_ALGORITHM"
+      ],
+      "missing": []
+    }
+  },
+  "static_only_pass": true,
+  "live_smoke_executed": false,
+  "blockers": [
+    "docker pull postgres:16-alpine / redis:7-alpine 失败：registry-1.docker.io 连接超时（本机无 HTTPS 代理），本机镜像列表无这两个镜像；",
+    "因此未启动 geo-smoke-* 容器、未执行 PG 条件 UPDATE...RETURNING 抢占与 Redis SET NX PX+Lua 实跑；",
+    "最小解锁：配置可用镜像代理或手动 docker pull 成功后，按 docs/分布式存储迁移指南.md 第 4 节与任务 c.2 步骤实跑。"
+  ]
+}

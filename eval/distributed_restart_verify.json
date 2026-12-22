@@ -1,0 +1,102 @@
+{
+  "task": "#15 task1 authorized restart verification",
+  "timestamp": "2026-12-17T21:09:30+08:00",
+  "restart_authorized_by": "MainAgent 第二轮指令（用户已明确授权自主执行 restart yanji_agent_api）",
+  "restart_command": "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" restart yanji_agent_api",
+  "restart_execution": {
+    "restart_ts": "2026-12-17T21:08:47+08:00",
+    "exit_code": 0,
+    "container_returned": "yanji_agent_api",
+    "post_poll_ts": "2026-12-17T21:09:23+08:00",
+    "health_poll": [
+      {"poll": 0, "health": "starting", "docs_status": ""},
+      {"poll": 1, "health": "starting", "docs_status": ""},
+      {"poll": 2, "health": "starting", "docs_status": ""},
+      {"poll": 3, "health": "starting", "docs_status": "200"},
+      {"poll": 4, "health": "starting", "docs_status": "200"},
+      {"poll": 5, "health": "healthy", "docs_status": "200"}
+    ],
+    "health_poll_ok": true,
+    "poll_interval_seconds": 5,
+    "poll_timeout_seconds": 90,
+    "inspect": {
+      "health": "healthy",
+      "started_at_utc": "2026-12-17T13:08:50.787354119Z",
+      "image": "sha256:a02061135bba52a612daa1cedb1262ecb351c56192611d059e5cb70ef3da6dc9"
+    }
+  },
+  "image_id": "sha256:a02061135bba52a612daa1cedb1262ecb351c56192611d059e5cb70ef3da6dc9",
+  "image_replaced": false,
+  "containers": {
+    "pre": [
+      {"name": "yanji_agent_api", "status": "Up 8 hours (healthy)", "image": "yanji-geo-agent:latest", "id": "9d4b2c4c0e7f"},
+      {"name": "yanji_agent", "status": "Up 10 hours (healthy)", "image": "yanji-geo-agent:latest", "id": "37f39f01d2e2"}
+    ],
+    "post": [
+      {"name": "yanji_agent_api", "status": "Up 32 seconds (healthy)", "image": "yanji-geo-agent:latest", "id": "9d4b2c4c0e7f"},
+      {"name": "yanji_agent", "status": "Up 10 hours (healthy)", "image": "yanji-geo-agent:latest", "id": "37f39f01d2e2"}
+    ],
+    "container_id_unchanged": true,
+    "geo_agent_unaffected": true
+  },
+  "endpoints": {
+    "pre": {
+      "docs": {"status": 200, "content_type": "text/html; charset=utf-8"},
+      "config_capabilities": {"status": 200, "content_type": "application/json"},
+      "streamlit_8501": {"status": 200, "body": "ok"}
+    },
+    "post": {
+      "docs": {"status": 200, "content_type": "text/html; charset=utf-8"},
+      "config_capabilities": {"status": 200, "content_type": "application/json"},
+      "streamlit_8501": {"status": 200, "body": "ok"},
+      "memory": {
+        "status": 200,
+        "url": "http://127.0.0.1:8000/memory?session_id=smoke-restart-20261217-2109",
+        "body_excerpt": "{\"session_id\":\"smoke-restart-20261217-2109\",\"global_memory\":{\"physical\":{\"can_climb\":false,\"walk_level\":\"low\",\"motion_sickness\":true},\"preference\":{\"like_poi_type\":[\"美食\",\"人文\"],\"dislike_poi_type\":[],\"dislike_food\":[],\"favor_style\":[]},\"budget\":{\"daily_max\":200.0},\"companion\":\"elderly\",\"history_note\":\"\"},\"session_memory\":{},\"merged\":{...}",
+        "note": "只读 GET，未发起 /chat LLM 请求，未写入 memory.json"
+      }
+    }
+  },
+  "store_type": {
+    "command": "docker exec -w /app yanji_agent_api python -c \"from core.store import get_store; s=get_store(); print(type(s).__name__)\"",
+    "result": "SQLiteStore",
+    "expected": "SQLiteStore",
+    "match": true,
+    "state_backend_env_set": false
+  },
+  "auth_default": {
+    "command": "docker exec -w /app yanji_agent_api python -c \"import fastapi_server as f; print(f.AUTH_ENABLED); print(len(f._protected_deps()))\"",
+    "auth_enabled": false,
+    "protected_deps_len": 0,
+    "zero_interception": true
+  },
+  "log_error_counts": {
+    "command": "docker logs --tail 120 yanji_agent_api",
+    "total_lines": 120,
+    "traceback_error_exception_hits": 0,
+    "excerpts": [],
+    "startup_evidence": [
+      "INFO:     Waiting for application startup.",
+      "INFO:     Application startup complete.",
+      "✅ [#11] SqliteSaver checkpointer 已启用：/app/state/checkpoints.db",
+      "✅ [#10] 状态持久化 store 初始化完成",
+      "INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)"
+    ]
+  },
+  "main_chain_smoke": {
+    "config_capabilities_200": true,
+    "memory_get_200": true,
+    "docs_200": true,
+    "streamlit_8501_ok": true,
+    "chat_llm_requests_sent": 0,
+    "note": "按任务要求未发起消耗 LLM 的 /chat 长请求；默认主链路以只读端点抽测。"
+  },
+  "overall_pass": true,
+  "notes": [
+    "本次 docker restart yanji_agent_api 为用户在第二轮指令中明确授权执行，非擅自重启；",
+    "重启后 #23 代码经 bind-mount 在现网 uvicorn 进程生效（启动日志可见 store 初始化与 SqliteSaver 启用），默认 STATE_BACKEND 未设 -> SQLiteStore，AUTH_ENABLED=false -> 受保护路由零依赖零拦截，默认配置行为与旧版一致；",
+    "重启未替换镜像（a02061135bba 不变）、未改变容器 ID（9d4b2c4c0e7f）、未影响 yanji_agent（8501 持续 ok）；",
+    "未执行 compose down -v、prune、pip install（运行容器）、未改 .env、未触碰 chroma_db_final/state/memory.json；",
+    "若任一复核项失败，overall_pass=false 并按备份目录 MANIFEST 回滚代码/排查，不允许再次 restart 掩盖问题；本轮全部通过。"
+  ]
+}

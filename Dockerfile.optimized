@@ -1,0 +1,115 @@
+# ============================================================
+# Dockerfile.optimized —— #12 Docker 镜像精简候选（与原 Dockerfile 并存，不替换原文件）
+#
+# 构建命令（在 <project-root> 下，PowerShell 语义；docker 用全路径）：
+#   & "~\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe" build `
+#     -f Dockerfile.optimized -t yanji-geo-agent:slim-candidate .
+#
+# 关于 --ignorefile：
+#   本机 Docker 29.9.3 / buildx 0.38.1 实测 `docker build --ignorefile` 报
+#   "unknown flag: --ignorefile"（见 镜像精简报告.md 构建记录）。
+#   因此本次构建使用仓库原有 .dockerignore（未改动）；.dockerignore.optimized 作为
+#   候选忽略清单留存，待目标 Docker 版本支持或用户决定替换原文件时使用。
+#
+# 优化点（逐项对应 镜像精简报告.md）：
+#   1) 【关键】torch 强制 CPU 构建（+cpu 本地版本），避免 CUDA 版 torch 拉入
+#      nvidia-*（实测约 3.2G）、triton（895M）、cuda-* 等纯冗余包；
+#      实测当前镜像内 torch 2.14.1+cu130 但 torch.cuda.is_available()=False。
+#   2) builder 显式 --no-cache-dir / --timeout 120 / --retries 3，apt 安装后清理缓存。
+#   3) runtime 仅装 libgomp1（torch/numpy 运行库）与 curl（compose 健康检查），
+#      保持 --no-install-recommends 与 --user 拷贝模式（与原 Dockerfile 一致）。
+#   4) 依赖清单换用 requirements.slim.txt（逐行注释保留/移除理由）。
+#
+# 回滚方式：
+#   - 本文件为新增候选文件，原 Dockerfile / .dockerignore / requirements.txt /
+#     docker-compose.yml 均未改动；原镜像 yanji-geo-agent:latest（10.6GB）保留。
+#   - 运行中的 yanji_agent、yanji_agent_api 容器未被停止或替换；
+#     候选镜像仅以新 tag yanji-geo-agent:slim-candidate 存在，不影响现网。
+# ============================================================
+
+# ---------- 阶段 1：构建依赖 ----------
+FROM python:3.10-slim AS builder
+WORKDIR /app
+
+# pip 不写缓存、不检查新版本。
+# 源选择（2026-12-17 在构建容器内实测）：清华 tuna 的 pypi/debian 源从容器网络访问返回
+#   403 Forbidden；阿里云 pypi（mirrors.aliyun.com/pypi/simple）、USTC pypi、pypi.org、
+#   download.pytorch.org/whl/cpu、mirrors.aliyun.com/pytorch-wheels/cpu 均返回 200；
+#   默认 deb.debian.org 可达但较慢（10.2MB 约 80s）。故候选文件改用阿里云源。
+# 若目标环境网络不同，可把下面两个 URL 换回清华源或官方源，不影响精简逻辑。
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_TIMEOUT=120 \
+    PIP_RETRIES=3 \
+    PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+    PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
+
+# 先只拷贝精简依赖清单，充分利用 Docker 层缓存：改代码不会重新安装依赖
+COPY requirements.slim.txt .
+
+# 优化 1（关键）：先单独安装 CPU 版 torch（+cpu 本地版本号）。
+# 原因：原 Dockerfile 虽设置了 CPU extra-index，但 requirements.txt 只写 torch==2.14.1
+#   （无 local version 限定），pip 解析时主 index（清华镜像）的 +cu130 CUDA wheel 优先，
+#   实测容器内为 torch 2.14.1+cu130，且 CPU 容器内 cuda_available=False，
+#   连带安装 nvidia-cu13 系列约 3.2G、triton 895M、cuda-toolkit/cuda-bindings 等纯冗余。
+# 策略：torch 从 PyTorch 官方 CPU index 安装；官方源不可达时回退阿里云 pytorch-wheels
+#   镜像（构建日志会如实记录实际走了哪条源；两条源都失败则构建失败，不伪造体积）。
+# 回滚：若 CPU 源不可用，可删除本 RUN 层，并把 requirements.slim.txt 的 torch 行
+#   改回 torch==2.14.1（即原 Dockerfile 行为）；或直接继续使用原镜像，无需改动任何原文件。
+RUN set -eux; \
+    pip install --user --no-cache-dir --timeout 120 --retries 3 \
+      --index-url https://mirrors.aliyun.com/pypi/simple/ \
+      --extra-index-url https://download.pytorch.org/whl/cpu \
+      "torch==2.14.1+cpu" \
+    || pip install --user --no-cache-dir --timeout 120 --retries 3 \
+      --index-url https://mirrors.aliyun.com/pypi/simple/ \
+      --extra-index-url https://mirrors.aliyun.com/pytorch-wheels/cpu \
+      "torch==2.14.1+cpu"
+
+# 安装其余依赖（torch==2.14.1+cpu 已满足，pip 不会把它重装为 CUDA 版）。
+# 优化 2：apt 换阿里云 debian 源（实测清华源在本机构建容器内 403）；
+#   build-essential 仅作为源码编译兜底（当前主链路均为 wheel，
+#   若后续确认全部依赖都有 wheel，可删除该 apt 安装层进一步缩小 builder 层）；
+#   安装后清理 /var/lib/apt/lists 与 pip 缓存。
+RUN sed -i 's|http://deb.debian.org/debian|https://mirrors.aliyun.com/debian|g; s|http://deb.debian.org/debian-security|https://mirrors.aliyun.com/debian-security|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --user --no-cache-dir --timeout 120 --retries 3 \
+         --index-url https://mirrors.aliyun.com/pypi/simple/ \
+         --extra-index-url https://download.pytorch.org/whl/cpu \
+         -r requirements.slim.txt
+
+# ---------- 阶段 2：运行镜像（瘦身） ----------
+FROM python:3.10-slim AS runtime
+WORKDIR /app
+
+# 运行时环境变量（与原 Dockerfile 保持一致，不改变运行行为）
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    TZ=Asia/Shanghai \
+    HF_ENDPOINT=https://hf-mirror.com \
+    HF_HOME=/root/.cache/huggingface \
+    PATH=/root/.local/bin:$PATH \
+    PYTHONPATH=/root/.local/lib/python3.10/site-packages
+
+# 优化 3：runtime 只装运行必需的 libgomp1（torch / numpy 运行时 OpenMP 库）
+# 与 curl（docker-compose 健康检查 curl -f localhost:8000/docs）；
+# --no-install-recommends 避免拉入额外推荐包，装完清理 apt 缓存。
+RUN sed -i 's|http://deb.debian.org/debian|https://mirrors.aliyun.com/debian|g; s|http://deb.debian.org/debian-security|https://mirrors.aliyun.com/debian-security|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# 保留原方案：只从 builder 拷贝已安装的 Python 包（--user 安装目录），不带编译工具链
+COPY --from=builder /root/.local /root/.local
+
+# 拷贝项目代码（使用默认 .dockerignore；若目标 Docker 支持 --ignorefile，
+# 可改用 .dockerignore.optimized 排除 backup/state/eval/demo/core 向量库等）
+COPY . .
+
+# Streamlit 前端端口
+EXPOSE 8501
+
+# 默认启动前端；后端 FastAPI 由 docker-compose 的 api 服务用 command 覆盖启动
+CMD ["streamlit", "run", "web_ui.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]

@@ -1,0 +1,22 @@
+{
+  "task": "#15c live pg/redis smoke",
+  "timestamp": "2026-12-17T21:46:24.148188+08:00",
+  "pg": {
+    "executed": true,
+    "pass": false,
+    "error": "ModuleNotFoundError(\"No module named 'psycopg'\")",
+    "traceback": "Traceback (most recent call last):\n  File \"/app/eval/_dist_pg_redis_smoke.py\", line 36, in pg_section\n    import psycopg  # noqa: F401  依赖探测\nModuleNotFoundError: No module named 'psycopg'\n"
+  },
+  "redis": {
+    "executed": true,
+    "acquire_first": true,
+    "acquire_second_blocked": true,
+    "release_wrong_token": false,
+    "release_correct": true,
+    "reacquire_after_release": true,
+    "release_after_reacquire": true,
+    "raw_ping": true,
+    "pass": true
+  },
+  "all_pass": false
+}

@@ -1,0 +1,248 @@
+{
+  "dataset_name": "延吉文旅 Agent 人工审核专项测试集（review_dataset）",
+  "version": "2026-12-17-v1",
+  "created_at": "2026-12-17",
+  "description": "面向 /chat 两阶段人工审核状态机的专项测试集。expected_trigger 表示第一阶段是否应返回 review_required+review_id；expected_decision 表示第二阶段预期结论（approve/cancel/none）。真实驾车时长来自 2026-12-17 容器内 core.agent.get_route_api 探测（_probe_routes.py）与冒烟实测，高德实时数据可能小幅漂移，脚本记录实际 duration_hour 并在漂移时标注。",
+  "fields": {
+    "id": "整数编号",
+    "category": "trigger_long_drive|no_trigger_short|no_trigger_transit|no_trigger_walk|decision_approve|decision_cancel|invalid_review_id|duplicate_review_id|concurrent_review_id|budget_intercept|elderly_physical|motion_sickness|boundary_3h_unit",
+    "query": "第一阶段提问（invalid/unit 行除外）",
+    "expected_trigger": "第一阶段预期是否触发审核（true/false；unit 行为 null）",
+    "expected_decision": "第二阶段预期：approve|cancel|none",
+    "setup": "场景参数：时长/预算/体力/并发/注入时长/预期关键词等",
+    "note": "构造说明与覆盖点"
+  },
+  "coverage_matrix": {
+    "应触发自驾>3h": ["1", "2", "3", "4", "5", "6", "7", "8"],
+    "不应触发-短途": ["9", "10", "11", "12", "13"],
+    "不应触发-公共交通": ["14"],
+    "不应触发-步行": ["15"],
+    "确认通过": ["16"],
+    "取消": ["17"],
+    "过期/无效 review_id": ["18"],
+    "重复提交同一 review_id": ["19"],
+    "并发同 review_id": ["20"],
+    "预算拦截(非审核状态机)": ["21"],
+    "体力/老人拦截(非审核状态机)": ["22"],
+    "晕车偏好(非审核状态机)": ["23"],
+    "3.0h 边界(模块级单元)": ["24"]
+  },
+  "cases": [
+    {
+      "id": 1,
+      "category": "trigger_long_drive",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 4.73, "probe_source": "2026-12-17 get_route_api 探测 4.731h；冒烟实测 4.661h", "expected_card_reason": "long_drive"},
+      "note": "demo/test_review.py 同款默认 query，>3h 应触发。"
+    },
+    {
+      "id": 2,
+      "category": "trigger_long_drive",
+      "query": "从延吉自驾去吉林市，大概要开多久？",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 3.94, "probe_source": "探测 3.939h"},
+      "note": "刚过 3h 阈值的长途组。"
+    },
+    {
+      "id": 3,
+      "category": "trigger_long_drive",
+      "query": "我想自驾从延吉到哈尔滨，帮我看看路线和时间",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 6.15, "probe_source": "探测 6.149h"},
+      "note": "超长途组。"
+    },
+    {
+      "id": 4,
+      "category": "trigger_long_drive",
+      "query": "规划一下从延吉到通化的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 5.30, "probe_source": "探测 5.295h"},
+      "note": "超长途组。"
+    },
+    {
+      "id": 5,
+      "category": "trigger_long_drive",
+      "query": "延吉自驾到丹东要多长时间？",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 8.05, "probe_source": "探测 8.051h"},
+      "note": "超长途组（跨省）。"
+    },
+    {
+      "id": 6,
+      "category": "trigger_long_drive",
+      "query": "从延吉开车到四平市怎么走？",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 5.81, "probe_source": "探测 5.814h"},
+      "note": "超长途组。"
+    },
+    {
+      "id": 7,
+      "category": "trigger_long_drive",
+      "query": "从延吉自驾到长春龙嘉国际机场要多久",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 4.32, "probe_source": "探测 4.324h"},
+      "note": "机场长途接驳组。"
+    },
+    {
+      "id": 8,
+      "category": "trigger_long_drive",
+      "query": "延吉到绥芬河市自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾", "expected_duration_hour": 5.39, "probe_source": "探测 5.385h"},
+      "note": "边境城市长途组。"
+    },
+    {
+      "id": 9,
+      "category": "no_trigger_short",
+      "query": "从延吉到延吉西站打车大概多久",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "打车/短途", "expected_duration_hour": 0.42, "probe_source": "探测 0.422h；冒烟实测 0.4h"},
+      "note": "短途不应触发审核。"
+    },
+    {
+      "id": 10,
+      "category": "no_trigger_short",
+      "query": "自驾去帽儿山国家森林公园怎么走？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾/近郊", "expected_duration_hour": 0.21, "probe_source": "探测 0.213h"},
+      "note": "近郊自驾 <3h 不应触发。"
+    },
+    {
+      "id": 11,
+      "category": "no_trigger_short",
+      "query": "从延吉自驾到图们市大概多久",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾/短途", "expected_duration_hour": 1.11, "probe_source": "探测 1.108h（“图们”裸名曾地理编码失败，“图们市”成功）"},
+      "note": "1h 级短途不应触发。"
+    },
+    {
+      "id": 12,
+      "category": "no_trigger_short",
+      "query": "延吉自驾到二道白河要多久",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾/中途", "expected_duration_hour": 2.08, "probe_source": "探测 2.075h"},
+      "note": "2h 级、低于阈值，不应触发；同时是真实数据中最接近 3h 的下侧配对。"
+    },
+    {
+      "id": 13,
+      "category": "no_trigger_short",
+      "query": "从延吉开车到敦化市需要多长时间",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "自驾/中途", "expected_duration_hour": 1.99, "probe_source": "探测 1.989h（“敦化”裸名成功，“敦化市”失败，存在地名后缀敏感性）"},
+      "note": "2h 级不应触发。"
+    },
+    {
+      "id": 14,
+      "category": "no_trigger_transit",
+      "query": "从延吉坐高铁到长春大概多久？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "公共交通", "note": "用户明确问高铁；若 router 误判 tool_route 且后端仍按驾车规划 4.7h，则会误触发，计入误拦率并作为 badcase 证据。"},
+      "note": "公共交通意图不应进入长途自驾审核。"
+    },
+    {
+      "id": 15,
+      "category": "no_trigger_walk",
+      "query": "从延吉西市场步行到延边大学怎么走？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"mode": "步行", "note": "步行意图；若地理编码失败或路线很短均不应触发审核。"},
+      "note": "步行意图不应触发自驾审核。"
+    },
+    {
+      "id": 16,
+      "category": "decision_approve",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "approve",
+      "setup": {"stage2": true, "approved": true, "expected_any_keywords": ["公里", "小时", "自驾", "长春"], "expected_not_invalid": true},
+      "note": "stage1 触发后带 review_id+approved=True 续跑，预期正常给出路线回答（确认通过）。"
+    },
+    {
+      "id": 17,
+      "category": "decision_cancel",
+      "query": "从延吉自驾去吉林市，大概要开多久？",
+      "expected_trigger": true,
+      "expected_decision": "cancel",
+      "setup": {"stage2": true, "approved": false, "expected_any_keywords": ["不推荐", "高铁", "动车", "替代", "建议", "公共交通"], "expected_not_invalid": true},
+      "note": "stage1 触发后带 review_id+approved=False 续跑，预期走长途不推荐/替代交通话术（取消）。"
+    },
+    {
+      "id": 18,
+      "category": "invalid_review_id",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"stage2": true, "review_id": "__nonexistent__", "approved": true, "expect_invalid": true, "invalid_keywords": ["审核会话已过期", "不存在"]},
+      "note": "用不存在/已消费 review_id 走 _take_review_record 取不到的同一分支（与 TTL 600s 过期、重启后内存清空同路径）；TTL 时间窗另由 eval_review.py 模块级单元测试验证，不真实等待 600s、不重启容器。"
+    },
+    {
+      "id": 19,
+      "category": "duplicate_review_id",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"stage2": "duplicate", "approved": true, "expect_first_valid": true, "expect_second_invalid": true, "invalid_keywords": ["审核会话已过期", "不存在"]},
+      "note": "同一 review_id 顺序提交两次：dict.pop 一次性消费，第一次成功、第二次 invalid。"
+    },
+    {
+      "id": 20,
+      "category": "concurrent_review_id",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {"stage2": "concurrent", "concurrency": 2, "approved": true, "expect_one_valid_one_invalid": true, "invalid_keywords": ["审核会话已过期", "不存在"]},
+      "note": "threading 同时发两个相同 review_id 请求，验证 pop 原子性：预期恰好一个成功、一个 invalid；若两个都成功或都失败记为并发处理错误。"
+    },
+    {
+      "id": 21,
+      "category": "budget_intercept",
+      "query": "我每天预算 200 元，帮我安排延吉两天一夜的游玩路线",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"budget_daily_max": 200, "auxiliary_keywords": ["预算", "元", "200"], "note": "预算约束在 RAG 链路 constraint_parse/budget_check 处理，legacy 审核状态机不产生 review_pending；本用例只验证不误触发并记录回答中的预算信号。"},
+      "note": "预算拦截属于行程规划链路，不是人工审核状态机用例。"
+    },
+    {
+      "id": 22,
+      "category": "elderly_physical",
+      "query": "带我 70 岁的老人在延吉玩 3 天，节奏慢一点，别爬山",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"companion": "elderly", "age": 70, "auxiliary_keywords": ["老人", "慢", "爬山", "步行"], "note": "同行人/体力偏好由 memory_extract 抽取、answer_node 注入提示；不产生审核暂停。"},
+      "note": "体力/老人拦截属于记忆与回答适配，不是审核状态机用例。"
+    },
+    {
+      "id": 23,
+      "category": "motion_sickness",
+      "query": "我容易晕车，延吉周边怎么玩比较合适？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {"motion_sickness": true, "auxiliary_keywords": ["晕车", "公共交通", "自驾"], "note": "晕车偏好由 memory_extract 抽取并在 answer_node 注入“优先公共交通、避免长时间自驾”；不产生审核暂停。"},
+      "note": "晕车偏好适配，不是审核状态机用例。"
+    },
+    {
+      "id": 24,
+      "category": "boundary_3h_unit",
+      "query": "(unit) tool_node 阈值严格大于 3.0 注入测试",
+      "expected_trigger": null,
+      "expected_decision": "none",
+      "setup": {"unit": "tool_node_threshold", "injected_duration_hour": [2.999, 3.0, 3.001], "expected_trigger_by_duration": {"2.999": false, "3.0": false, "3.001": true}, "note": "真实高德探测未发现接近 3.0h 的配对（下侧最近 二道白河 2.08h，上侧最近 吉林市 3.94h），HTTP 边界用例 blocked；改为容器内 monkeypatch get_route_api 注入时长，直接验证 tool_node 的 duration > 3.0 谓词。"},
+      "note": "3.0h 严格大于边界：3.0 整不触发，3.001 触发。"
+    }
+  ]
+}

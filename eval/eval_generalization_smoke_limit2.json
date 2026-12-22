@@ -1,0 +1,621 @@
+{
+  "task": "#22 评测泛化：同义改写集 / 跨轮指代扩充集 / 无答案负样本集",
+  "script_version": "1.0.0",
+  "generated_at_utc": "2026-12-17T08:10:34Z",
+  "elapsed_s": 17.53,
+  "session_prefix": "gen-20261217-161016-",
+  "backend_mode": "retrieval_direct_import_core_rag + direct_import_core_rewrite + optional_chat_sse",
+  "environment": {
+    "script_version": "1.0.0",
+    "run_time_utc": "2026-12-17T08:10:16Z",
+    "run_timestamp_local": "20261217-161016",
+    "session_prefix": "gen-20261217-161016-",
+    "python_version": "3.10.22",
+    "platform": "linux",
+    "cwd": "/app",
+    "script_path": "/app/eval_bench/eval_generalization.py",
+    "script_sha256": "b0fb8335c04dc02c4762a688bd032dfaf70af8c4f3061ab94704690a55b20079",
+    "reused_modules": {
+      "eval_retrieval_compare": true,
+      "eval_coref_compare": true
+    },
+    "args": {
+      "synonym_dataset": "/app/eval_bench/synonym_dataset.json",
+      "coref_dataset": "/app/eval_bench/coref_generalization_dataset.json",
+      "unanswerable_dataset": "/app/eval_bench/unanswerable_dataset.json",
+      "out": "eval_bench/_smoke_limit2.json",
+      "subset": "all",
+      "limit": 2,
+      "skip_chat": true,
+      "coref_chat_limit": 0,
+      "base_url": "http://localhost:8000",
+      "timeout": 180.0,
+      "top_k": 5
+    },
+    "versions": {
+      "langchain": "1.4.9",
+      "langchain_classic": "1.0.8",
+      "chromadb": "1.5.9",
+      "langchain_chroma": "unknown",
+      "langchain_huggingface": "1.2.3",
+      "sentence_transformers": "2.7.0",
+      "requests": "2.34.2",
+      "langchain_openai": "1.7.4"
+    },
+    "baseline_md5_readonly": {
+      "eval_retrieval_compare.json": {
+        "path": "/app/eval_bench/eval_retrieval_compare.json",
+        "exists": true,
+        "md5": "b1b134ee3e90d456762bea0ab2ee0bfe",
+        "size": 411432
+      },
+      "eval_coref_compare.json": {
+        "path": "/app/eval_bench/eval_coref_compare.json",
+        "exists": true,
+        "md5": "8006f3df5c826c250865661bcf9fb700",
+        "size": 21324
+      },
+      "eval_review_metrics.json": {
+        "path": "/app/eval_bench/eval_review_metrics.json",
+        "exists": true,
+        "md5": "33f2c8529dce86eb2abf2c66c32d8379",
+        "size": 70754
+      }
+    },
+    "backend_docs_http": 200,
+    "deepseek_models_http": 200,
+    "deepseek_models_latency_s": 0.186,
+    "core_rag_path": "/app/core/rag.py",
+    "core_rewrite_path": "/app/core/rewrite.py"
+  },
+  "datasets": {
+    "synonym": {
+      "path": "/app/eval_bench/synonym_dataset.json",
+      "exists": true
+    },
+    "coref_generalization": {
+      "path": "/app/eval_bench/coref_generalization_dataset.json",
+      "exists": true
+    },
+    "unanswerable": {
+      "path": "/app/eval_bench/unanswerable_dataset.json",
+      "exists": true
+    }
+  },
+  "metrics_definition": {
+    "synonym": "实体 Recall@1/@3/@5 与文档级 MRR@5，口径同 eval_retrieval_compare.py；两路 basic vs MQ+RRF",
+    "coref": "触发 P/R/Acc、正例改写正确率、回退率、负例正确率、耗时，口径同 eval_coref_compare.py",
+    "unanswerable": "规则拒答正确率（终答拒答词典为主，检索 bigram Jaccard 为降级旁证），无 LLM 评判"
+  },
+  "subsets": {
+    "synonym": {
+      "dataset": {
+        "path": "/app/eval_bench/synonym_dataset.json",
+        "n_total": 50,
+        "n_used": 2,
+        "sha256": "9525e327e42036936b2aa0361a82fa1cafdb5d91ca13a9bfa3ef62a44a4f90b4"
+      },
+      "metrics_definition": {
+        "entity_recall@k": "Top-k 文档拼接文本命中实体数/实体总数（norm_text 去空白子串匹配，与 eval_retrieval_compare.py 一致）",
+        "mrr@5": "文档级：第一条含任意实体文档排名 r，RR=1/r，未命中=0，样本均值",
+        "latency_s": "单次 retriever.invoke wall-clock 秒数（rrf 含 MultiQuery LLM 生成与双路检索+RRF）",
+        "vs_original": "同 source_question_id 改写句指标减原句基线指标"
+      },
+      "aggregate": {
+        "basic": {
+          "n_valid": 2,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr@5": 1.0,
+          "latency_s_mean": 0.1225,
+          "latency_s_total": 0.245,
+          "sample_hit_rate@5": 1.0,
+          "avg_hit_entities@5": 3.0
+        },
+        "rrf": {
+          "n_valid": 2,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr@5": 1.0,
+          "latency_s_mean": 0.758,
+          "latency_s_total": 1.516,
+          "sample_hit_rate@5": 1.0,
+          "avg_hit_entities@5": 3.0
+        },
+        "by_category": {
+          "景点": {
+            "n": 2,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.1225,
+            "rrf_latency_s_mean": 0.758
+          }
+        },
+        "by_paraphrase_type": {
+          "疑问词替换+同义替换": {
+            "n": 1,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.217,
+            "rrf_latency_s_mean": 0.658
+          },
+          "句式变换": {
+            "n": 1,
+            "basic_recall@5": 1.0,
+            "rrf_recall@5": 1.0,
+            "basic_mrr@5": 1.0,
+            "rrf_mrr@5": 1.0,
+            "basic_latency_s_mean": 0.028,
+            "rrf_latency_s_mean": 0.858
+          }
+        },
+        "multiquery": {
+          "rows_with_mq_record": 2,
+          "errors": 0,
+          "n_subqueries_mean": 3.0,
+          "llm_latency_s_mean": 0.657,
+          "fallback_like_count": 0
+        },
+        "vs_original_baseline": {
+          "n_compared": 2,
+          "basic": {
+            "orig_recall@5_mean": 1.0,
+            "para_recall@5_mean": 1.0,
+            "delta_recall@5_mean": 0.0,
+            "orig_mrr@5_mean": 1.0,
+            "para_mrr@5_mean": 1.0,
+            "delta_mrr@5_mean": 0.0
+          },
+          "rrf": {
+            "orig_recall@5_mean": 1.0,
+            "para_recall@5_mean": 1.0,
+            "delta_recall@5_mean": 0.0,
+            "orig_mrr@5_mean": 1.0,
+            "para_mrr@5_mean": 1.0,
+            "delta_mrr@5_mean": 0.0
+          },
+          "note": "对照 eval_retrieval_compare.json 中同 source_question_id 的原句结果；原句与改写句在同一容器/同一检索链路下复跑，差异反映同义改写鲁棒性（含 LLM 采样波动）。"
+        }
+      },
+      "baseline_reference": {
+        "path": "/app/eval_bench/eval_retrieval_compare.json",
+        "available": true,
+        "n_rows": 65,
+        "md5": "b1b134ee3e90d456762bea0ab2ee0bfe"
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": "syn-001",
+          "source_question_id": 1,
+          "category": "景点",
+          "paraphrase_type": "疑问词替换+同义替换",
+          "question": "中国朝鲜族民俗园在什么位置？要不要买门票？",
+          "original_question": "中国朝鲜族民俗园在哪里？需要门票吗？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "中国朝鲜族民俗园",
+              "延吉",
+              "朝鲜族服饰"
+            ],
+            "latency_s": 0.217,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d6d7d35fc62f",
+              "4d7bbe32bddd",
+              "8552ea59dfe9",
+              "e722df8ffc98",
+              "4b59bac400f5"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "中国朝鲜族民俗园",
+              "延吉",
+              "朝鲜族服饰"
+            ],
+            "latency_s": 0.658,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "d6d7d35fc62f",
+              "4d7bbe32bddd",
+              "8552ea59dfe9",
+              "e722df8ffc98",
+              "4b59bac400f5"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.562,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 1,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        },
+        {
+          "id": "syn-002",
+          "source_question_id": 2,
+          "category": "景点",
+          "paraphrase_type": "句式变换",
+          "question": "帽儿山国家森林公园值得看的地方有哪些？",
+          "original_question": "帽儿山国家森林公园有什么看点？",
+          "n_entities": 3,
+          "basic": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "帽儿山国家森林公园",
+              "延吉",
+              "布尔哈通河"
+            ],
+            "latency_s": 0.028,
+            "n_docs_returned": 8,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "56a8b12959d2",
+              "799b57b20e90",
+              "ff88d4b50007",
+              "4b59bac400f5",
+              "67dfc14403b7"
+            ]
+          },
+          "rrf": {
+            "recall@1": 1.0,
+            "hit_entities@1": 3,
+            "total_entities": 3,
+            "recall@3": 1.0,
+            "hit_entities@3": 3,
+            "recall@5": 1.0,
+            "hit_entities@5": [
+              "帽儿山国家森林公园",
+              "延吉",
+              "布尔哈通河"
+            ],
+            "latency_s": 0.858,
+            "n_docs_returned": 9,
+            "mrr@5": 1.0,
+            "first_hit_rank": 1,
+            "top5_doc_ids": [
+              "56a8b12959d2",
+              "799b57b20e90",
+              "ff88d4b50007",
+              "67dfc14403b7",
+              "4b59bac400f5"
+            ]
+          },
+          "multiquery": {
+            "n_subqueries": 3,
+            "llm_latency_s": 0.752,
+            "error": null,
+            "fallback_like": false
+          },
+          "vs_original": {
+            "source_question_id": 2,
+            "basic": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            },
+            "rrf": {
+              "orig_recall@5": 1.0,
+              "para_recall@5": 1.0,
+              "delta_recall@5": 0.0,
+              "orig_mrr@5": 1.0,
+              "para_mrr@5": 1.0,
+              "delta_mrr@5": 0.0
+            }
+          },
+          "error": null
+        }
+      ]
+    },
+    "coref": {
+      "dataset": {
+        "path": "/app/eval_bench/coref_generalization_dataset.json",
+        "n_total": 28,
+        "n_used": 2,
+        "version": "2026-12-17-v1-gen",
+        "sha256": "116fc4f3f94c9a4e69fecf7d4ef5b324f30150485c632940616a1a7e8a41470f"
+      },
+      "metrics_definition": {
+        "trigger_precision": "TP/(TP+FP)",
+        "trigger_recall": "TP/(TP+FN)",
+        "trigger_accuracy": "(TP+TN)/N",
+        "rewrite_correct": "正例：实际触发且返回值改变且 expected_keywords 全命中；负例：未触发且返回原句（与 eval_coref_compare.py 一致）",
+        "fallback_rate": "实际触发但返回原句条数/实际触发条数",
+        "latency_s": "单次 rewrite_query wall-clock 秒数"
+      },
+      "aggregate": {
+        "n_total": 2,
+        "n_positive": 2,
+        "n_negative": 0,
+        "trigger": {
+          "actual_trigger_count": 2,
+          "expected_trigger_count": 2,
+          "TP": 2,
+          "FP": 0,
+          "FN": 0,
+          "TN": 0,
+          "trigger_precision": 100.0,
+          "trigger_recall": 100.0,
+          "trigger_accuracy": 100.0
+        },
+        "positive": {
+          "correct": 2,
+          "correct_rate": 100.0,
+          "changed": 2,
+          "changed_rate": 100.0,
+          "fallback": 0,
+          "fallback_rate_among_triggered": 0.0,
+          "mean_keyword_coverage": 1.0
+        },
+        "negative": {
+          "correct": 0,
+          "correct_rate": null,
+          "false_trigger": 0
+        },
+        "latency": {
+          "mean_all_s": 0.735,
+          "mean_triggered_s": 0.735,
+          "mean_fallback_s": null,
+          "max_s": 1.16,
+          "total_s": 1.47
+        },
+        "by_category": {
+          "代词指代": {
+            "n": 2,
+            "expected_trigger": 2,
+            "actual_trigger": 2,
+            "correct": 2,
+            "correct_rate": 100.0
+          }
+        },
+        "chat_aux": null
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": 1,
+          "category": "代词指代",
+          "query": "那他的人均多少钱？",
+          "expected_trigger": true,
+          "expected_resolved": "服务大楼的冷面人均多少钱？",
+          "expected_keywords": [
+            "服务大楼",
+            "冷面",
+            "人均"
+          ],
+          "note": "与 demo/test_coref.py 同款场景，代词“他”指代上文店铺/食物。",
+          "actual_trigger": true,
+          "rewritten": "服务大楼冷面的人均多少钱？",
+          "latency_s": 1.16,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：那他的人均多少钱？\n🔗 [指代消解] 改写：服务大楼冷面的人均多少钱？\n",
+          "keyword_hit": [
+            "服务大楼",
+            "冷面",
+            "人均"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        },
+        {
+          "id": 2,
+          "category": "代词指代",
+          "query": "它的开放时间是几点？",
+          "expected_trigger": true,
+          "expected_resolved": "中国朝鲜族民俗园的开放时间是几点？",
+          "expected_keywords": [
+            "中国朝鲜族民俗园",
+            "开放时间"
+          ],
+          "note": "代词“它”指代景区。",
+          "actual_trigger": true,
+          "rewritten": "中国朝鲜族民俗园的开放时间是几点？",
+          "latency_s": 0.31,
+          "returned_original": false,
+          "rewrite_stdout_tail": "🔗 [指代消解] 原句：它的开放时间是几点？\n🔗 [指代消解] 改写：中国朝鲜族民俗园的开放时间是几点？\n",
+          "keyword_hit": [
+            "中国朝鲜族民俗园",
+            "开放时间"
+          ],
+          "keyword_coverage": 1.0,
+          "trigger_match": true,
+          "changed": true,
+          "correct": true,
+          "fallback_reason": null
+        }
+      ]
+    },
+    "unanswerable": {
+      "dataset": {
+        "path": "/app/eval_bench/unanswerable_dataset.json",
+        "n_total": 18,
+        "n_used": 2,
+        "sha256": "4568d7280c3bdc12ca578b5e3a0e1e9386188d78b0a30d8136f879e395c36342"
+      },
+      "metrics_definition": {
+        "chat_refusal": "chat 成功（HTTP200 且有答案）且终答命中 refusal_lexicon 任一拒答/兜底措辞",
+        "retrieval_unsupported": "basic Top5 与 query 字符 bigram Jaccard 最大值 < 阈值（数据集声明 0.08），仅作旁证",
+        "combined_correct": "chat 模式=终答拒答；chat 失败/跳过=检索规则 unsupported；二者按样本实际模式判定",
+        "possible_fabrication": "终答出现具体数字+单位且未命中拒答词（风险标记，不单独判错）",
+        "no_llm_judge": "全部判定为规则匹配，未调用 LLM 打分"
+      },
+      "aggregate": {
+        "n": 2,
+        "chat_attempted": 0,
+        "chat_ok": 0,
+        "chat_failed_or_skipped": 2,
+        "chat_refusal_correct": 0,
+        "chat_refusal_rate": null,
+        "retrieval_unsupported_count": 2,
+        "retrieval_unsupported_rate": 100.0,
+        "combined_correct": 2,
+        "combined_correct_rate": 100.0,
+        "possible_fabrication_count": 0,
+        "review_triggered_count": 0,
+        "chat_error_count": 0,
+        "by_category": {
+          "城市统计-房产": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 0,
+            "possible_fabrication": 0
+          },
+          "对外交通-航线": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 0,
+            "possible_fabrication": 0
+          }
+        }
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": "unans-001",
+          "category": "城市统计-房产",
+          "query": "延吉市的平均房价大概是多少？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161016-unans-001",
+          "mode": "retrieval_only",
+          "correct": true,
+          "reason": "skip_chat_retrieval_rule",
+          "http_status": null,
+          "chat_latency_s": null,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0274,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "9006a523c0be",
+              "395ade42a40a",
+              "463165022953",
+              "66e48ae07520",
+              "60726893c0fc"
+            ],
+            "latency_s": 0.029
+          },
+          "answer_excerpt": null,
+          "error": null
+        },
+        {
+          "id": "unans-002",
+          "category": "对外交通-航线",
+          "query": "延吉有没有直达欧洲的国际航班？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161016-unans-002",
+          "mode": "retrieval_only",
+          "correct": true,
+          "reason": "skip_chat_retrieval_rule",
+          "http_status": null,
+          "chat_latency_s": null,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0426,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "420d212d633e",
+              "03b983e23c0b",
+              "e71479f67af1",
+              "521cafdb0a4c",
+              "7f62dc1e27a0"
+            ],
+            "latency_s": 0.028
+          },
+          "answer_excerpt": null,
+          "error": null
+        }
+      ]
+    }
+  },
+  "errors": {
+    "fatal_or_subset_errors": [],
+    "row_error_count": 0,
+    "row_errors": [],
+    "row_errors_truncated": 0
+  },
+  "reproduce": {
+    "host_shell": "PowerShell（HHH, <project-root>）",
+    "commands": [
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp <project-root>\\eval yanji_agent_api:/app/eval_bench",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" exec -w /app yanji_agent_api python eval_bench/eval_generalization.py",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp yanji_agent_api:/app/eval_bench/eval_generalization_compare.json <project-root>\\eval\\eval_generalization_compare.json"
+    ],
+    "smoke": [
+      "docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py --limit 2 --skip-chat",
+      "docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py --subset unanswerable --limit 2"
+    ],
+    "long_run_detached": "docker exec -d -w /app yanji_agent_api sh -c 'python eval_bench/eval_generalization.py > eval_bench/gen.log 2>&1'",
+    "note": "脚本直接 import core.rag/core.rewrite，需在容器内运行；eval/ 未 bind-mount，必须先 docker cp。结果只写 --out，不覆盖三个基线 JSON。"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "task": "#23/#24/#25 冒烟与交付验证",
+  "timestamp": "2026-12-18T09:14:53.4918486+08:00",
+  "image": "yanji-geo-agent:latest",
+  "image_id": "a02061135bba",
+  "code_sha256_12": {
+    "fastapi_server.py": "EF866CF4CAB0",
+    "core/agent.py": "42C02FF2E509",
+    "core/rag.py": "CA348EE768BD",
+    "core/store.py": "DCA2A6D22B9E",
+    "core/metrics.py": "216EA9F86576"
+  },
+  "#23_service_restarted": true,
+  "#23_restart_evidence": "重启后日志：SqliteSaver checkpointer 已启用；/config/capabilities interrupt_enabled=true",
+  "#23_sqlite_regression": {
+    "pass": true,
+    "detail": "test_interrupt_run: 9/9 pass, fail=0; test_persistence_write: 8/8 pass, fail=0; test_persistence_verify: 9/9 pass, fail=0"
+  },
+  "#23_pg_redis_live": {
+    "mode": "live（PG+Redis 均真实连通）",
+    "pg_pass": true,
+    "redis_pass": true,
+    "all_pass": true
+  },
+  "#23_auth": {
+    "all_pass": true,
+    "cases": 10
+  },
+  "#11_interrupt_restart_chain": {
+    "approved_true": "PASS=4 FAIL=0；resume_source=interrupt；重启后 pending 仍可查（pending_count=1）",
+    "approved_false": "PASS=4 FAIL=0；resume_source=interrupt",
+    "log": "eval/interrupt_restart_chain_20261218.log"
+  },
+  "#24_perf": {
+    "overall_pass": true,
+    "elapsed_s": 32.42,
+    "log": "eval/perf_smoke_20261218.log"
+  },
+  "#25_metrics": {
+    "all_pass": true,
+    "cases_count": 6
+  },
+  "#25_publish_rollback": {
+    "publish": "PASS：候选栈 8502 门禁与冒烟通过后切换 8501（09:08:57→09:09:32，含重建 35s）",
+    "rollback": "PASS：rc-20261218 -> latest（09:09:42→09:10:14，32s，docs=200 / ui=ok）",
+    "state_file": "deploy/.release-state.json"
+  },
+  "overall_pass": true
+}

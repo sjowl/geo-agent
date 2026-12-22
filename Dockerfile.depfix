@@ -1,0 +1,35 @@
+# ============================================================
+# Dockerfile.depfix —— 依赖补齐层（2026-12-18）
+# ============================================================
+# 背景：
+#   yanji-geo-agent:latest 构建于 2026-12-16，早于 requirements.txt 的 12-17 更新，
+#   镜像内缺 langgraph-checkpoint-sqlite==3.1.3；一旦 compose 重建容器，
+#   API 的 interrupt 能力位会静默降级为 false，只能靠 deploy/ensure-runtime-deps.ps1
+#   在运行中的容器里 pip 补装（污染运行态、容器一重建就失效）。
+#
+# 本文件作用：
+#   在现有镜像之上补一层依赖，把 checkpoint 包烘进镜像，容器重建后能力位不再依赖“补装”。
+#   层很小（几 MB），秒级完成，且可重复执行（Docker 层缓存命中）。
+#
+# 为什么不是整包重建：
+#   2026-12-18 实测本机到 pypi.org 只有 5~9 kB/s（清华源缺 12-17 这批新 pin 版本时
+#   会回落到 pypi.org）。整包重建需重新下载 torch 等约 2GB，预计数小时，不可接受。
+#   网络恢复后仍建议用 `docker build -t yanji-geo-agent:latest .`（原 Dockerfile）做一次
+#   干净重建，本文件只是当下的确定性补齐手段。
+#
+# 用法（<project-root> 下）：
+#   docker build -f Dockerfile.depfix -t yanji-geo-agent:latest .
+#   docker compose up -d
+# ============================================================
+FROM yanji-geo-agent:latest
+
+# 与 Dockerfile 保持一致：清华源加速；--no-cache-dir 避免把 wheel 缓存写进层
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+
+# 只补这一个：requirements.txt 第 35 行的 checkpoint 包（版本与 requirements 保持一致）
+RUN pip install --user "langgraph-checkpoint-sqlite==3.1.3" \
+    && python -c "import langgraph.checkpoint.sqlite as m; print('checkpoint-sqlite ok:', m.__file__)"
+
+LABEL org.opencontainers.image.description="geo-agent runtime image with checkpoint-sqlite baked in (2026-12-18 depfix)"

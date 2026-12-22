@@ -1,0 +1,60 @@
+# ============================================================
+# Dockerfile.clean —— 整包干净重建的衍生文件（2026-12-18）
+# ----------------------------------------------------------------------
+# 背景：Dockerfile 是红线文件不改动；但其固定清华 pypi 源在 Docker VM 网络
+# 下大文件下载偶发掉速（实测 2.8kB/s→超时，宿主同一时间 4.8MB/s）。
+# 本文件仅做两处偏离，其余逐行同 Dockerfile：
+#   1) pip 源换阿里云镜像（文件池通常更稳）+ PIP_DEFAULT_TIMEOUT/RETRIES；
+#   2) prod 依赖层同样换源。
+# 构建命令：
+#   docker build -f Dockerfile.clean -t yanji-geo-agent:clean-rebuild .
+# 构建成功并冒烟后：docker builder prune 回收缓存；红线 Dockerfile 仍保持不动。
+# ============================================================
+
+# ---------- 阶段 1：构建依赖 ----------
+FROM python:3.10-slim AS builder
+WORKDIR /app
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=120 \
+    PIP_RETRIES=10 \
+    PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+    PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
+
+COPY requirements.txt .
+
+RUN sed -i 's|http://deb.debian.org/debian|https://mirrors.tuna.tsinghua.edu.cn/debian|g; s|http://deb.debian.org/debian-security|https://mirrors.tuna.tsinghua.edu.cn/debian-security|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --user --index-url https://mirrors.aliyun.com/pypi/simple/ --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+
+# ---------- 阶段 2：运行镜像（瘦身） ----------
+FROM python:3.10-slim AS runtime
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    TZ=Asia/Shanghai \
+    HF_ENDPOINT=https://hf-mirror.com \
+    HF_HOME=/root/.cache/huggingface \
+    PATH=/root/.local/bin:$PATH \
+    PYTHONPATH=/root/.local/lib/python3.10/site-packages
+
+RUN sed -i 's|http://deb.debian.org/debian|https://mirrors.tuna.tsinghua.edu.cn/debian|g; s|http://deb.debian.org/debian-security|https://mirrors.tuna.tsinghua.edu.cn/debian-security|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /root/.local /root/.local
+
+COPY requirements.prod.txt ./
+RUN pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ \
+        -r requirements.prod.txt
+
+COPY . .
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "web_ui.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]

@@ -1,0 +1,29 @@
+# ======================================================================
+# geo-agent 前置 Nginx（#生产化 路线图第 3 项：蓝绿零停机）
+# ----------------------------------------------------------------------
+# 用法（叠加在主 compose 之上）：
+#   docker compose -f docker-compose.yml -f docker-compose.nginx.yml --profile nginx up -d nginx
+#
+# 发布时零停机口径（替代 publish.ps1 的"重建正式容器"步骤）：
+#   1. publish.ps1 -KeepCandidate 先把候选栈跑起来并冒烟通过（api_candidate 起来了）
+#   2. .\deploy\switch-upstream.ps1 -Target green     # Nginx 上游切到 api_candidate，reload 零停机
+#   3. （观察期后再把 .env IMAGE_TAG 指到新 Tag 并择机重建正式栈 / 或直接保留 candidate 为新正式）
+#
+# 说明：8501 的 Streamlit 前端仍走原端口；本 Nginx 只代理 API(8000)。
+# 前端如也需零停机，把 geo-agent_candidate 的 8502 同样挂进 upstream 即可（预留）。
+# ======================================================================
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: geo_agent_nginx
+    profiles: ["nginx"]
+    ports:
+      - "8080:80"
+    volumes:
+      # 主配置只读挂载；upstream.conf 可写挂载（切流脚本改写后 reload）
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/upstream.conf:/etc/nginx/conf.d/upstream.conf
+    depends_on:
+      - api
+    restart: unless-stopped

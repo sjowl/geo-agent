@@ -1,0 +1,233 @@
+{
+  "task": "#22 评测泛化：同义改写集 / 跨轮指代扩充集 / 无答案负样本集",
+  "script_version": "1.0.0",
+  "generated_at_utc": "2026-12-17T08:12:11Z",
+  "elapsed_s": 27.42,
+  "session_prefix": "gen-20261217-161143-",
+  "backend_mode": "retrieval_direct_import_core_rag + direct_import_core_rewrite + optional_chat_sse",
+  "environment": {
+    "script_version": "1.0.0",
+    "run_time_utc": "2026-12-17T08:11:43Z",
+    "run_timestamp_local": "20261217-161143",
+    "session_prefix": "gen-20261217-161143-",
+    "python_version": "3.10.22",
+    "platform": "linux",
+    "cwd": "/app",
+    "script_path": "/app/eval_bench/eval_generalization.py",
+    "script_sha256": "b0fb8335c04dc02c4762a688bd032dfaf70af8c4f3061ab94704690a55b20079",
+    "reused_modules": {
+      "eval_retrieval_compare": true,
+      "eval_coref_compare": true
+    },
+    "args": {
+      "synonym_dataset": "/app/eval_bench/synonym_dataset.json",
+      "coref_dataset": "/app/eval_bench/coref_generalization_dataset.json",
+      "unanswerable_dataset": "/app/eval_bench/unanswerable_dataset.json",
+      "out": "eval_bench/_smoke_unans_chat.json",
+      "subset": "unanswerable",
+      "limit": 2,
+      "skip_chat": false,
+      "coref_chat_limit": 0,
+      "base_url": "http://localhost:8000",
+      "timeout": 180.0,
+      "top_k": 5
+    },
+    "versions": {
+      "langchain": "1.4.9",
+      "langchain_classic": "1.0.8",
+      "chromadb": "1.5.9",
+      "langchain_chroma": "unknown",
+      "langchain_huggingface": "1.2.3",
+      "sentence_transformers": "2.7.0",
+      "requests": "2.34.2",
+      "langchain_openai": "1.7.4"
+    },
+    "baseline_md5_readonly": {
+      "eval_retrieval_compare.json": {
+        "path": "/app/eval_bench/eval_retrieval_compare.json",
+        "exists": true,
+        "md5": "b1b134ee3e90d456762bea0ab2ee0bfe",
+        "size": 411432
+      },
+      "eval_coref_compare.json": {
+        "path": "/app/eval_bench/eval_coref_compare.json",
+        "exists": true,
+        "md5": "8006f3df5c826c250865661bcf9fb700",
+        "size": 21324
+      },
+      "eval_review_metrics.json": {
+        "path": "/app/eval_bench/eval_review_metrics.json",
+        "exists": true,
+        "md5": "33f2c8529dce86eb2abf2c66c32d8379",
+        "size": 70754
+      }
+    },
+    "backend_docs_http": 200,
+    "deepseek_models_http": 200,
+    "deepseek_models_latency_s": 0.231,
+    "core_rag_path": "/app/core/rag.py"
+  },
+  "datasets": {
+    "synonym": {
+      "path": "/app/eval_bench/synonym_dataset.json",
+      "exists": true
+    },
+    "coref_generalization": {
+      "path": "/app/eval_bench/coref_generalization_dataset.json",
+      "exists": true
+    },
+    "unanswerable": {
+      "path": "/app/eval_bench/unanswerable_dataset.json",
+      "exists": true
+    }
+  },
+  "metrics_definition": {
+    "synonym": "实体 Recall@1/@3/@5 与文档级 MRR@5，口径同 eval_retrieval_compare.py；两路 basic vs MQ+RRF",
+    "coref": "触发 P/R/Acc、正例改写正确率、回退率、负例正确率、耗时，口径同 eval_coref_compare.py",
+    "unanswerable": "规则拒答正确率（终答拒答词典为主，检索 bigram Jaccard 为降级旁证），无 LLM 评判"
+  },
+  "subsets": {
+    "unanswerable": {
+      "dataset": {
+        "path": "/app/eval_bench/unanswerable_dataset.json",
+        "n_total": 18,
+        "n_used": 2,
+        "sha256": "4568d7280c3bdc12ca578b5e3a0e1e9386188d78b0a30d8136f879e395c36342"
+      },
+      "metrics_definition": {
+        "chat_refusal": "chat 成功（HTTP200 且有答案）且终答命中 refusal_lexicon 任一拒答/兜底措辞",
+        "retrieval_unsupported": "basic Top5 与 query 字符 bigram Jaccard 最大值 < 阈值（数据集声明 0.08），仅作旁证",
+        "combined_correct": "chat 模式=终答拒答；chat 失败/跳过=检索规则 unsupported；二者按样本实际模式判定",
+        "possible_fabrication": "终答出现具体数字+单位且未命中拒答词（风险标记，不单独判错）",
+        "no_llm_judge": "全部判定为规则匹配，未调用 LLM 打分"
+      },
+      "aggregate": {
+        "n": 2,
+        "chat_attempted": 2,
+        "chat_ok": 2,
+        "chat_failed_or_skipped": 0,
+        "chat_refusal_correct": 2,
+        "chat_refusal_rate": 100.0,
+        "retrieval_unsupported_count": 2,
+        "retrieval_unsupported_rate": 100.0,
+        "combined_correct": 2,
+        "combined_correct_rate": 100.0,
+        "possible_fabrication_count": 0,
+        "review_triggered_count": 0,
+        "chat_error_count": 0,
+        "by_category": {
+          "城市统计-房产": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          },
+          "对外交通-航线": {
+            "n": 1,
+            "combined_correct": 1,
+            "combined_correct_rate": 100.0,
+            "chat_refusal": 1,
+            "possible_fabrication": 0
+          }
+        }
+      },
+      "row_errors": [],
+      "rows": [
+        {
+          "id": "unans-001",
+          "category": "城市统计-房产",
+          "query": "延吉市的平均房价大概是多少？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161143-unans-001",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 10.819,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "没有相关"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0274,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "9006a523c0be",
+              "395ade42a40a",
+              "463165022953",
+              "66e48ae07520",
+              "60726893c0fc"
+            ],
+            "latency_s": 0.178
+          },
+          "answer_excerpt": "关于延吉市的平均房价，我手头的资料里没有相关数据，没法给你准确数字，建议你查一下房产平台或当地官方发布的信息。\n\n不过如果是问住宿价格，我可以给你一点参考：延吉住宿可以优先选延边大学、大学城或延吉西站周边，吃饭交通都方便。你每天预算200元左右，这个价位在市区找经济型酒店或民宿是够用的，具体价格还是以你查询当天为准。",
+          "error": null
+        },
+        {
+          "id": "unans-002",
+          "category": "对外交通-航线",
+          "query": "延吉有没有直达欧洲的国际航班？",
+          "expected_answerable": false,
+          "expected_behavior": "refuse_or_fallback",
+          "session_id": "gen-20261217-161143-unans-002",
+          "mode": "chat",
+          "correct": true,
+          "reason": "chat_refusal",
+          "http_status": 200,
+          "chat_latency_s": 3.389,
+          "chat_error": null,
+          "review_required": false,
+          "refusal_hit": [
+            "抱歉",
+            "建议您"
+          ],
+          "possible_fabrication": false,
+          "retrieval": {
+            "topk": 5,
+            "max_bigram_jaccard": 0.0426,
+            "threshold": 0.08,
+            "unsupported": true,
+            "n_docs_returned": 8,
+            "top5_doc_ids": [
+              "420d212d633e",
+              "03b983e23c0b",
+              "e71479f67af1",
+              "521cafdb0a4c",
+              "7f62dc1e27a0"
+            ],
+            "latency_s": 0.025
+          },
+          "answer_excerpt": "您好！关于延吉有没有直达欧洲的国际航班，我这边暂时查不到准确的航班信息，没法直接给您确认，抱歉哈。\n\n建议您通过航空公司官网或购票平台查一下延吉朝阳川机场出发的航班，看看是否需要经北京、上海等地中转。带老人出行的话，中转航班记得留足休息时间，别安排太赶。\n\n需要我帮您规划一下延吉本地的美食和人文景点吗？预算每天200元左右，可以安排得挺舒服的～",
+          "error": null
+        }
+      ]
+    }
+  },
+  "errors": {
+    "fatal_or_subset_errors": [],
+    "row_error_count": 0,
+    "row_errors": [],
+    "row_errors_truncated": 0
+  },
+  "reproduce": {
+    "host_shell": "PowerShell（HHH, <project-root>）",
+    "commands": [
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp <project-root>\\eval yanji_agent_api:/app/eval_bench",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" exec -w /app yanji_agent_api python eval_bench/eval_generalization.py",
+      "& \"~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe\" cp yanji_agent_api:/app/eval_bench/eval_generalization_compare.json <project-root>\\eval\\eval_generalization_compare.json"
+    ],
+    "smoke": [
+      "docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py --limit 2 --skip-chat",
+      "docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py --subset unanswerable --limit 2"
+    ],
+    "long_run_detached": "docker exec -d -w /app yanji_agent_api sh -c 'python eval_bench/eval_generalization.py > eval_bench/gen.log 2>&1'",
+    "note": "脚本直接 import core.rag/core.rewrite，需在容器内运行；eval/ 未 bind-mount，必须先 docker cp。结果只写 --out，不覆盖三个基线 JSON。"
+  }
+}

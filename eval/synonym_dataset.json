@@ -1,0 +1,847 @@
+{
+  "dataset_name": "延吉文旅 Agent 同义改写泛化集（synonym_generalization_dataset）",
+  "version": "2026-12-17-v1",
+  "created_at": "2026-12-17",
+  "description": "在 eval_dataset.json 65 条分层检索集基础上，对 id=1..50 共 50 条问题做语义等价改写（规则模板+人工逐条校对），用于评测检索链路对同义/近义/口语化表达的鲁棒性。每条保留原 source_question_id、原 entities 与 ground_truth，实体 Recall@k/MRR 口径与 eval_retrieval_compare.py 完全一致（norm_text 去空白后子串匹配）。改写仅替换非实体措辞、调整句式/疑问词/语序，不新增或删除期望实体。",
+  "fields": {
+    "id": "改写集内编号 syn-001..syn-050",
+    "source_question_id": "原 eval_dataset.json 的 id（1-50）",
+    "category": "沿用原分类（景点/美食/交通/实用文化）",
+    "question": "改写后的问题（评测实际输入）",
+    "original_question": "原始问题",
+    "entities": "期望命中实体（沿用原条，实体名不变）",
+    "ground_truth": "原标准答案/要点（沿用原条）",
+    "paraphrase_type": "改写手法（同义替换/句式变换/口语化/语序调整/疑问词替换等）",
+    "paraphrase_method": "生成方式：rule_template_plus_manual_review",
+    "source": "来源标注（原数据集编号与改写说明）"
+  },
+  "paraphrase_method_note": "规则模板生成候选后由评测代理人工逐条校对语义等价性；未使用 LLM 生成改写，避免引入与知识库无关的新实体。",
+  "cases": [
+    {
+      "id": "syn-001",
+      "source_question_id": 1,
+      "category": "景点",
+      "question": "中国朝鲜族民俗园在什么位置？要不要买门票？",
+      "original_question": "中国朝鲜族民俗园在哪里？需要门票吗？",
+      "entities": [
+        "中国朝鲜族民俗园",
+        "延吉",
+        "朝鲜族服饰"
+      ],
+      "ground_truth": "中国朝鲜族民俗园位于延吉市东南部，园区本身免费入园，园内朝鲜族服饰租赁、妆造和体验项目单独收费，适合拍朝鲜族写真。",
+      "paraphrase_type": "疑问词替换+同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#1 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-002",
+      "source_question_id": 2,
+      "category": "景点",
+      "question": "帽儿山国家森林公园值得看的地方有哪些？",
+      "original_question": "帽儿山国家森林公园有什么看点？",
+      "entities": [
+        "帽儿山国家森林公园",
+        "延吉",
+        "布尔哈通河"
+      ],
+      "ground_truth": "帽儿山国家森林公园在延吉南郊，有登山步道，山顶可俯瞰延吉市区和布尔哈通河，免费开放，适合晨练、爬山和看日落。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#2 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-003",
+      "source_question_id": 3,
+      "category": "景点",
+      "question": "延边博物馆主要展出哪些内容？需要提前预约吗？",
+      "original_question": "延边博物馆主要展示什么？要预约吗？",
+      "entities": [
+        "延边博物馆",
+        "延吉",
+        "朝鲜族"
+      ],
+      "ground_truth": "延边博物馆位于延吉，主要展示朝鲜族历史、文化和民俗，免费参观，一般凭身份证入馆，通常周一闭馆，建议出发前确认开放时间。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#3 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-004",
+      "source_question_id": 4,
+      "category": "景点",
+      "question": "延吉公园位于哪里？园内都有哪些东西？",
+      "original_question": "延吉公园在什么位置？里面有什么？",
+      "entities": [
+        "延吉公园",
+        "布尔哈通河",
+        "延吉"
+      ],
+      "ground_truth": "延吉公园在市区布尔哈通河畔，是免费的综合性公园，有动物园、游乐设施和健身场地，是本地人休闲散步的地方。",
+      "paraphrase_type": "疑问词替换+口语化",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#4 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-005",
+      "source_question_id": 5,
+      "category": "景点",
+      "question": "延吉到长白山北坡怎么走？大概需要多长时间？",
+      "original_question": "从延吉怎么去长白山北坡？大概要多久？",
+      "entities": [
+        "长白山北坡",
+        "二道白河",
+        "天池",
+        "长白瀑布",
+        "绿渊潭"
+      ],
+      "ground_truth": "可包车、拼车或报一日游，也可乘大巴到二道白河（池北区），车程约2.5到3小时；北坡主要看天池、长白瀑布、绿渊潭和地下森林。",
+      "paraphrase_type": "语序调整+疑问词替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#5 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-006",
+      "source_question_id": 6,
+      "category": "景点",
+      "question": "图们口岸景区可以观赏到哪些景观？",
+      "original_question": "图们口岸景区能看到什么？",
+      "entities": [
+        "图们口岸",
+        "图们江",
+        "南阳郡",
+        "朝鲜"
+      ],
+      "ground_truth": "图们口岸在图们市中朝边境，可看图们江、国门和界碑，远眺朝鲜南阳郡，参观需带身份证并遵守边境管理规定。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#6 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-007",
+      "source_question_id": 7,
+      "category": "景点",
+      "question": "防川景区号称“一眼望三国”，指的是哪三个国家？",
+      "original_question": "防川景区说的“一眼望三国”是哪三个国家？",
+      "entities": [
+        "防川景区",
+        "珲春",
+        "龙虎阁",
+        "中国",
+        "朝鲜",
+        "俄罗斯"
+      ],
+      "ground_truth": "防川景区在珲春市敬信镇，地处中国、朝鲜、俄罗斯三国交界，登龙虎阁可远眺三国风光，需带身份证并按景区要求办理边境通行手续。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#7 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-008",
+      "source_question_id": 8,
+      "category": "景点",
+      "question": "梦都美民俗旅游度假村都提供哪些游玩项目？",
+      "original_question": "梦都美民俗旅游度假村有哪些项目？",
+      "entities": [
+        "梦都美",
+        "延吉",
+        "温泉",
+        "滑雪"
+      ],
+      "ground_truth": "梦都美位于延吉市依兰镇，是集温泉、滑雪、民宿和休闲度假于一体的度假村，冬季可以滑雪，平时可泡温泉。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#8 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-009",
+      "source_question_id": 9,
+      "category": "景点",
+      "question": "琵岩山风景区位于何处？有哪些好玩的项目？",
+      "original_question": "琵岩山风景区在哪里？有什么好玩的？",
+      "entities": [
+        "琵岩山",
+        "龙井市",
+        "玻璃栈道"
+      ],
+      "ground_truth": "琵岩山风景区在龙井市，距延吉市区不远，有玻璃栈道、花海、古村落和高空体验项目，适合安排半日游。",
+      "paraphrase_type": "疑问词替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#9 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-010",
+      "source_question_id": 10,
+      "category": "景点",
+      "question": "布尔哈通河穿过延吉城区，沿河一带都有什么夜景？",
+      "original_question": "布尔哈通河穿城而过，延吉沿河有哪些夜景？",
+      "entities": [
+        "布尔哈通河",
+        "延吉大桥",
+        "延吉"
+      ],
+      "ground_truth": "布尔哈通河横贯延吉市区，沿河有滨河公园、延吉大桥和灯光带，晚上适合沿河散步看夜景。",
+      "paraphrase_type": "语序调整",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#10 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-011",
+      "source_question_id": 11,
+      "category": "景点",
+      "question": "延吉大学城的网红墙在什么地方？",
+      "original_question": "延吉大学城网红墙在哪里？",
+      "entities": [
+        "延吉大学城",
+        "延边大学",
+        "网红墙"
+      ],
+      "ground_truth": "延吉大学城在延边大学附近，有网红弹幕墙和打卡墙，周边餐饮、小吃集中，是年轻人拍照和觅食的地方。",
+      "paraphrase_type": "疑问词替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#11 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-012",
+      "source_question_id": 12,
+      "category": "景点",
+      "question": "延吉西市场主要经营哪些商品？",
+      "original_question": "延吉西市场主要卖什么？",
+      "entities": [
+        "西市场",
+        "延吉",
+        "辣白菜",
+        "苹果梨",
+        "米肠"
+      ],
+      "ground_truth": "西市场是延吉市区的综合市场，售卖朝鲜族辣白菜、苹果梨、米肠、打糕和各类干货特产，适合买伴手礼。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#12 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-013",
+      "source_question_id": 13,
+      "category": "景点",
+      "question": "延边大学属于什么类型的学校？",
+      "original_question": "延边大学是一所什么样的学校？",
+      "entities": [
+        "延边大学",
+        "延吉",
+        "211工程"
+      ],
+      "ground_truth": "延边大学位于延吉，是国家“211工程”和“双一流”建设高校，朝鲜族特色鲜明，校园周边美食和商圈集中。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#13 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-014",
+      "source_question_id": 14,
+      "category": "景点",
+      "question": "延吉哪个季节去游玩比较合适？",
+      "original_question": "延吉适合什么季节去旅游？",
+      "entities": [
+        "延吉",
+        "苹果梨",
+        "梦都美",
+        "长白山"
+      ],
+      "ground_truth": "延吉四季各有特色：7到8月适合避暑，9到10月秋景好、可采摘苹果梨，12月到次年2月可以滑雪泡温泉。",
+      "paraphrase_type": "疑问词替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#14 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-015",
+      "source_question_id": 15,
+      "category": "景点",
+      "question": "延吉市区里有哪些不收门票的公园和博物馆？",
+      "original_question": "延吉市区有哪些免费的公园和博物馆？",
+      "entities": [
+        "延吉公园",
+        "帽儿山国家森林公园",
+        "延边博物馆"
+      ],
+      "ground_truth": "市区的延吉公园、帽儿山国家森林公园和延边博物馆都以免费参观为主，适合安排市区半日到一日的轻松行程。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#15 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-016",
+      "source_question_id": 16,
+      "category": "美食",
+      "question": "延吉冷面长什么样子？",
+      "original_question": "延吉冷面是什么样的？",
+      "entities": [
+        "延吉冷面",
+        "荞麦面",
+        "泡菜",
+        "牛肉"
+      ],
+      "ground_truth": "延吉冷面多用荞麦面，浇酸甜冰凉的牛肉汤，配牛肉片、鸡蛋、泡菜和黄瓜丝，是夏季很受欢迎的朝鲜族面食。",
+      "paraphrase_type": "口语化",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#16 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-017",
+      "source_question_id": 17,
+      "category": "美食",
+      "question": "朝鲜族烤肉最具代表性的食材有哪些？",
+      "original_question": "朝鲜族烤肉的代表食材是什么？",
+      "entities": [
+        "朝鲜族烤肉",
+        "延边黄牛肉",
+        "生菜",
+        "大酱汤"
+      ],
+      "ground_truth": "朝鲜族烤肉常用延边黄牛肉，炭火烤制，配生菜、蒜片和蘸料，常搭配大酱汤或冷面一起吃。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#17 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-018",
+      "source_question_id": 18,
+      "category": "美食",
+      "question": "石锅拌饭的正确吃法是什么？",
+      "original_question": "石锅拌饭怎么吃？",
+      "entities": [
+        "石锅拌饭",
+        "韩式辣酱",
+        "鸡蛋"
+      ],
+      "ground_truth": "石锅拌饭以米饭为底，加胡萝卜、菠菜、豆芽、肉片和鸡蛋，用石锅加热后拌入韩式辣酱，锅底会形成香脆锅巴。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#18 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-019",
+      "source_question_id": 19,
+      "category": "美食",
+      "question": "辣白菜到底是一种什么食物？",
+      "original_question": "辣白菜是什么？",
+      "entities": [
+        "辣白菜",
+        "泡菜",
+        "朝鲜族"
+      ],
+      "ground_truth": "辣白菜是朝鲜族发酵泡菜，用白菜加辣椒、大蒜、姜和鱼露等腌制而成，既是日常配菜，也是常见伴手礼。",
+      "paraphrase_type": "口语化",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#19 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-020",
+      "source_question_id": 20,
+      "category": "美食",
+      "question": "打糕属于哪种小吃？",
+      "original_question": "打糕是什么小吃？",
+      "entities": [
+        "打糕",
+        "糯米",
+        "黄豆面",
+        "豆沙"
+      ],
+      "ground_truth": "打糕由糯米蒸熟后反复捶打而成，口感软糯，通常蘸黄豆面或豆沙吃，在早市和民俗园常见。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#20 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-021",
+      "source_question_id": 21,
+      "category": "美食",
+      "question": "米肠是一种什么小吃？",
+      "original_question": "米肠是什么？",
+      "entities": [
+        "米肠",
+        "糯米",
+        "猪血"
+      ],
+      "ground_truth": "米肠是朝鲜族传统小吃，把糯米、猪血等灌入猪肠蒸熟，切片后蘸调料吃，口感软糯有嚼劲。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#21 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-022",
+      "source_question_id": 22,
+      "category": "美食",
+      "question": "参鸡汤是一道什么样的汤品？",
+      "original_question": "参鸡汤是什么？",
+      "entities": [
+        "参鸡汤",
+        "人参",
+        "糯米"
+      ],
+      "ground_truth": "参鸡汤是把整只鸡填入糯米、人参、红枣等食材慢炖而成的汤品，汤清味鲜，是朝鲜族代表性滋补菜。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#22 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-023",
+      "source_question_id": 23,
+      "category": "美食",
+      "question": "延边苹果梨具备哪些特点？",
+      "original_question": "延边苹果梨有什么特点？",
+      "entities": [
+        "苹果梨",
+        "延边"
+      ],
+      "ground_truth": "苹果梨是延边特产，果个大、皮薄、汁水多、味道清甜且耐储存，秋季成熟，适合当伴手礼。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#23 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-024",
+      "source_question_id": 24,
+      "category": "美食",
+      "question": "朝鲜族的米酒名字是什么？",
+      "original_question": "朝鲜族米酒叫什么？",
+      "entities": [
+        "玛格丽",
+        "米酒",
+        "糯米"
+      ],
+      "ground_truth": "朝鲜族米酒叫玛格丽（也写作马格利），是糯米发酵的低度米酒，呈乳白色、微甜，常搭配烤肉饮用。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#24 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-025",
+      "source_question_id": 25,
+      "category": "美食",
+      "question": "大酱汤跟海带汤相比有哪些不同？",
+      "original_question": "大酱汤和海带汤有什么区别？",
+      "entities": [
+        "大酱汤",
+        "海带汤",
+        "豆腐"
+      ],
+      "ground_truth": "大酱汤用韩式大酱搭配豆腐、蔬菜和肉类熬制，味道浓郁；海带汤清淡鲜爽，常配米饭食用。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#25 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-026",
+      "source_question_id": 26,
+      "category": "美食",
+      "question": "朝鲜族包饭指的是什么？",
+      "original_question": "朝鲜族包饭是什么？",
+      "entities": [
+        "包饭",
+        "生菜",
+        "烤肉"
+      ],
+      "ground_truth": "包饭是用生菜或菜叶包裹米饭、烤肉、酱料和蒜片等一口吃下的吃法，清爽解腻。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#26 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-027",
+      "source_question_id": 27,
+      "category": "美食",
+      "question": "延吉早上吃早饭去哪家比较好？",
+      "original_question": "延吉早餐去哪里吃比较好？",
+      "entities": [
+        "东方水上市场",
+        "米肠",
+        "打糕",
+        "泡菜"
+      ],
+      "ground_truth": "可以去东方水上市场早市，能吃到米肠、打糕、泡菜、土豆饺子和豆浆等朝鲜族早点，上午最热闹。",
+      "paraphrase_type": "口语化",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#27 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-028",
+      "source_question_id": 28,
+      "category": "美食",
+      "question": "延吉有哪些不能错过的特色小吃？",
+      "original_question": "延吉有哪些必吃的特色小吃？",
+      "entities": [
+        "冷面",
+        "朝鲜族烤肉",
+        "石锅拌饭",
+        "米肠",
+        "打糕",
+        "参鸡汤",
+        "苹果梨"
+      ],
+      "ground_truth": "代表性的有冷面、朝鲜族烤肉、石锅拌饭、米肠、打糕、辣白菜、参鸡汤和苹果梨等。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#28 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-029",
+      "source_question_id": 29,
+      "category": "美食",
+      "question": "部队火锅是一种什么料理？",
+      "original_question": "部队火锅是什么？",
+      "entities": [
+        "部队火锅",
+        "年糕",
+        "拉面",
+        "芝士"
+      ],
+      "ground_truth": "部队火锅是韩式一锅煮，常见食材有午餐肉、香肠、芝士、年糕、拉面和蔬菜，加辣酱汤底，口味浓郁。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#29 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-030",
+      "source_question_id": 30,
+      "category": "美食",
+      "question": "朝鲜族的饮食风格有哪些特色？",
+      "original_question": "朝鲜族饮食有什么特点？",
+      "entities": [
+        "朝鲜族",
+        "泡菜",
+        "大酱",
+        "烤肉"
+      ],
+      "ground_truth": "朝鲜族饮食以米饭为主，喜欢辣味和发酵食品，如泡菜、大酱，汤类和烤肉丰富，讲究搭配时令蔬菜。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#30 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-031",
+      "source_question_id": 31,
+      "category": "交通",
+      "question": "延吉有没有高铁站？站名是什么？",
+      "original_question": "延吉有高铁站吗？叫什么名字？",
+      "entities": [
+        "延吉西站",
+        "长珲城际铁路",
+        "长春",
+        "珲春",
+        "图们北"
+      ],
+      "ground_truth": "延吉的高铁站是延吉西站，属于长珲城际铁路，可直达长春、珲春和图们北等方向。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#31 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-032",
+      "source_question_id": 32,
+      "category": "交通",
+      "question": "延吉坐高铁去长春大约需要多长时间？",
+      "original_question": "从延吉坐高铁到长春大概多久？",
+      "entities": [
+        "延吉西站",
+        "长春",
+        "长珲城际铁路"
+      ],
+      "ground_truth": "走长珲城际铁路，延吉西到长春约2.5到3小时，具体以当天车次和时刻表为准。",
+      "paraphrase_type": "语序调整",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#32 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-033",
+      "source_question_id": 33,
+      "category": "交通",
+      "question": "从延吉去图们用什么方式最方便？",
+      "original_question": "延吉到图们怎么去最方便？",
+      "entities": [
+        "图们北",
+        "图们口岸",
+        "延吉西站"
+      ],
+      "ground_truth": "可乘高铁到图们北站（车程约20分钟级别），再换乘公交或打车到图们口岸；也可坐大巴或拼车前往。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#33 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-034",
+      "source_question_id": 34,
+      "category": "交通",
+      "question": "从延吉前往珲春该怎么走？",
+      "original_question": "延吉到珲春怎么去？",
+      "entities": [
+        "珲春站",
+        "防川景区",
+        "延吉西站"
+      ],
+      "ground_truth": "可从延吉西站乘高铁到珲春站，车程约1小时左右，再转车前往防川景区，建议提前安排接驳。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#34 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-035",
+      "source_question_id": 35,
+      "category": "交通",
+      "question": "延吉的机场叫什么名字？距离市区远不远？",
+      "original_question": "延吉机场叫什么？离市区远吗？",
+      "entities": [
+        "延吉朝阳川国际机场",
+        "延吉"
+      ],
+      "ground_truth": "延吉朝阳川国际机场距市区较近，开通有国内航线，从市区打车前往一般十几分钟，具体以路况为准。",
+      "paraphrase_type": "口语化",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#35 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-036",
+      "source_question_id": 36,
+      "category": "交通",
+      "question": "延吉市区的交通出行便利吗？",
+      "original_question": "延吉市内交通方便吗？",
+      "entities": [
+        "延吉",
+        "公交",
+        "出租车",
+        "网约车"
+      ],
+      "ground_truth": "延吉市区公交覆盖主要景点，打车和网约车也方便，市区内各景点之间距离不远，出行成本较低。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#36 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-037",
+      "source_question_id": 37,
+      "category": "交通",
+      "question": "延吉到长白山北坡的行程怎么规划比较合适？",
+      "original_question": "从延吉去长白山北坡怎么安排合理？",
+      "entities": [
+        "长白山北坡",
+        "包车",
+        "二道白河"
+      ],
+      "ground_truth": "一般早起包车、拼车或报一日游，车程约2.5到3小时，建议预留一整天，山上气温低要带保暖衣物。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#37 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-038",
+      "source_question_id": 38,
+      "category": "交通",
+      "question": "延吉离防川景区远不远？应该怎么前往？",
+      "original_question": "延吉到防川景区距离远吗？怎么去？",
+      "entities": [
+        "防川景区",
+        "珲春",
+        "延吉"
+      ],
+      "ground_truth": "防川景区距延吉较远（约150公里以上），建议乘高铁到珲春后包车或拼车前往，也可直接从延吉包车，提前规划时间。",
+      "paraphrase_type": "口语化",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#38 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-039",
+      "source_question_id": 39,
+      "category": "实用文化",
+      "question": "前往图们、防川这类边境景点需要携带哪些证件？",
+      "original_question": "去图们、防川等边境景点要带什么证件？",
+      "entities": [
+        "图们口岸",
+        "防川景区",
+        "身份证",
+        "边境"
+      ],
+      "ground_truth": "务必携带身份证，遵守边境管理规定，不越界、不随意拍摄军事设施，并按景区要求办理边境通行手续。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#39 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-040",
+      "source_question_id": 40,
+      "category": "实用文化",
+      "question": "延吉本地居民主要使用哪种语言？",
+      "original_question": "延吉当地人主要说什么语言？",
+      "entities": [
+        "延吉",
+        "朝鲜语",
+        "普通话"
+      ],
+      "ground_truth": "延吉普通话通用，朝鲜族居民日常常说朝鲜语（与韩语方言相近），多数商家配有中韩双语标识。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#40 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-041",
+      "source_question_id": 41,
+      "category": "实用文化",
+      "question": "想在朝鲜族民俗园拍写真该怎么安排？",
+      "original_question": "在朝鲜族民俗园拍写真怎么安排？",
+      "entities": [
+        "中国朝鲜族民俗园",
+        "朝鲜族服饰",
+        "写真"
+      ],
+      "ground_truth": "可在园内或周边租赁朝鲜族服饰并做妆造，在传统建筑和庭院取景，建议预留2到3小时，节假日提前预约。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#41 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-042",
+      "source_question_id": 42,
+      "category": "实用文化",
+      "question": "延边有哪些具有代表性的非物质文化遗产和民俗演出？",
+      "original_question": "延边有哪些代表性的非遗和民俗表演？",
+      "entities": [
+        "象帽舞",
+        "农乐舞",
+        "长鼓",
+        "延边博物馆"
+      ],
+      "ground_truth": "代表性的有象帽舞、农乐舞和朝鲜族长鼓等传统歌舞，在民俗园或延边博物馆有机会体验和观看。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#42 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-043",
+      "source_question_id": 43,
+      "category": "实用文化",
+      "question": "去延吉游玩住哪个区域更方便？",
+      "original_question": "延吉旅游住在哪里比较方便？",
+      "entities": [
+        "延边大学",
+        "大学城",
+        "延吉西站"
+      ],
+      "ground_truth": "可优先选择延边大学、大学城或延吉西站周边的商圈，吃饭和交通方便；若主要去某景点，也可就近选择住宿。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#43 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-044",
+      "source_question_id": 44,
+      "category": "实用文化",
+      "question": "在延吉购买伴手礼适合去什么地方？",
+      "original_question": "延吉买伴手礼去哪里？",
+      "entities": [
+        "西市场",
+        "东方水上市场",
+        "辣白菜",
+        "苹果梨",
+        "米肠"
+      ],
+      "ground_truth": "可去西市场、东方水上市场及特产店，选购辣白菜、苹果梨、米肠、打糕和朝鲜族酱料等。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#44 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-045",
+      "source_question_id": 45,
+      "category": "实用文化",
+      "question": "延吉冬季有哪些值得玩的项目？",
+      "original_question": "延吉冬天有什么好玩的？",
+      "entities": [
+        "梦都美",
+        "滑雪",
+        "温泉",
+        "参鸡汤"
+      ],
+      "ground_truth": "冬季可到梦都美滑雪、泡温泉，欣赏雪景，再吃烤肉和参鸡汤暖身，注意防寒保暖。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#45 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-046",
+      "source_question_id": 46,
+      "category": "实用文化",
+      "question": "去延吉旅游规划几天行程比较妥当？",
+      "original_question": "延吉旅游安排几天比较合适？",
+      "entities": [
+        "中国朝鲜族民俗园",
+        "图们口岸",
+        "防川景区",
+        "长白山北坡"
+      ],
+      "ground_truth": "市区加民俗园和美食约1到2天；加图们、珲春边境约1天；再加长白山北坡约1天，整体建议3到4天。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#46 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-047",
+      "source_question_id": 47,
+      "category": "实用文化",
+      "question": "朝鲜族的服饰具备哪些特征？",
+      "original_question": "朝鲜族服饰有什么特点？",
+      "entities": [
+        "朝鲜族服饰",
+        "民俗园"
+      ],
+      "ground_truth": "女装上衣短窄、长裙宽大、色彩鲜艳，面料轻薄，搭配精致头饰；男装多为宽松上衣和长裤，适合拍照体验。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#47 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-048",
+      "source_question_id": 48,
+      "category": "实用文化",
+      "question": "延吉的天气气候有哪些特征？",
+      "original_question": "延吉的气候有什么特点？",
+      "entities": [
+        "延吉",
+        "气候"
+      ],
+      "ground_truth": "延吉属温带季风气候，夏季凉爽、冬季寒冷干燥，昼夜温差较大，春秋早晚偏凉，出行建议带外套。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#48 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-049",
+      "source_question_id": 49,
+      "category": "实用文化",
+      "question": "长白山与图们是否可以放在同一天游览？",
+      "original_question": "长白山和图们能安排在同一天吗？",
+      "entities": [
+        "长白山北坡",
+        "图们口岸"
+      ],
+      "ground_truth": "两地分属不同方向且车程较长，同一天往返会非常赶，建议分开安排，各留一整天。",
+      "paraphrase_type": "句式变换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#49 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    },
+    {
+      "id": "syn-050",
+      "source_question_id": 50,
+      "category": "实用文化",
+      "question": "延吉有哪些适合带孩子游玩的景点？",
+      "original_question": "延吉有哪些适合亲子游玩的景点？",
+      "entities": [
+        "延吉公园",
+        "帽儿山国家森林公园",
+        "中国朝鲜族民俗园",
+        "梦都美",
+        "延边博物馆"
+      ],
+      "ground_truth": "可选择延吉公园、帽儿山、中国朝鲜族民俗园体验、梦都美温泉滑雪以及延边博物馆，节奏轻松、内容丰富。",
+      "paraphrase_type": "同义替换",
+      "paraphrase_method": "rule_template_plus_manual_review",
+      "source": "eval_dataset.json#50 人工语义等价改写；entities/ground_truth 沿用原条以保持实体匹配口径一致"
+    }
+  ]
+}

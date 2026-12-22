@@ -1,0 +1,108 @@
+{
+  "task": "#15c distributed pg/redis smoke",
+  "timestamp": "2026-12-17T20:50:56+08:00",
+  "container": "host HHH Windows; no smoke container started",
+  "image_id": "sha256:a02061135bba52a612daa1cedb1262ecb351c56192611d059e5cb70ef3da6dc9",
+  "mode": "static_only",
+  "live_smoke_executed": false,
+  "all_pass": false,
+  "static_only_pass": true,
+  "service_restarted_for_23": false,
+  "pull": {
+    "attempted_window": "2026-12-17 ~20:39-20:40 +08:00 (background task 6cdbda8d-39ed-4038-adc5-db1d7fe70064)",
+    "postgres": {
+      "attempted": true,
+      "ok": false,
+      "command": "docker pull postgres:16-alpine",
+      "error_summary": "failed to resolve reference docker.io/library/postgres:16-alpine: Head https://registry-1.docker.io/v2/library/postgres/manifests/16-alpine: dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: dial tcp [2a03:2880:f134:183:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.",
+      "exit_code": 1
+    },
+    "redis": {
+      "attempted": true,
+      "ok": false,
+      "command": "docker pull redis:7-alpine",
+      "error_summary": "failed to resolve reference docker.io/library/redis:7-alpine: Head https://registry-1.docker.io/v2/library/redis/manifests/7-alpine: dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: dial tcp [2a03:2880:f134:183:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.",
+      "exit_code": 1
+    },
+    "local_images_after": [
+      "yanji-geo-agent:slim-candidate ca07b57c7b61 3GB",
+      "yanji-geo-agent:latest a02061135bba 10.6GB",
+      "docker.1ms.run/library/python:3.10-slim 6ff506466f8b 186MB",
+      "python:3.10-slim 6ff506466f8b 186MB"
+    ],
+    "note": "本机无 postgres:16-alpine / redis:7-alpine；registry-1.docker.io 直连超时且 Docker Desktop 无 HTTPS 代理。"
+  },
+  "pg_init_sql": {
+    "executed": false,
+    "reason": "镜像拉取失败，未创建 geo-smoke-pg 容器；01_init.sql 仅完成静态一致性核对（见 static_checks.schema_alignment）。"
+  },
+  "claim_test": {
+    "executed": false,
+    "reason": "无可用 Postgres 实例；PostgresStore 条件 UPDATE...RETURNING 抢占与 release_claim 未实跑。代码路径已通过 py_compile 与导入自检（缺 psycopg/缺 DATABASE_URL 时工厂回退 SQLiteStore）。"
+  },
+  "redis_lock_test": {
+    "executed": false,
+    "reason": "无可用 Redis 实例；SET key token NX PX + Lua 比对释放未实跑。代码路径已通过 py_compile 与导入自检（缺 redis/连不上时回退本地锁并告警）。"
+  },
+  "cleanup": {
+    "smoke_resources_created": false,
+    "containers_removed": 0,
+    "volumes_removed": 0,
+    "networks_removed": 0,
+    "existing_resources_untouched": true,
+    "ps_a_evidence": "docker ps -a 仅见 yanji_agent_api(Up 7 hours healthy)、yanji_agent(Up 10 hours healthy) 与两个 2 天前已存在的 Exited 容器 distracted_pare(533e0cf66e08)/goofy_leakey(eaa3133c134d)，后两者非本轮创建；docker volume ls 无输出（现网均为 bind 挂载，geo_dist_* 卷因 profile 未启动而未创建）。",
+    "forbidden_actions_not_taken": ["docker compose down -v", "docker prune", "删除 chroma_db_final/state/memory.json", "restart yanji_agent_api"]
+  },
+  "static_checks": {
+    "checker_script": "<project-root>\\eval\\_dist_static_check.py",
+    "checker_result_json": "<project-root>\\eval\\_dist_static_check.json",
+    "compose_yaml": {
+      "main_services": ["api", "geo-agent", "postgres", "redis"],
+      "postgres_image": "postgres:16-alpine",
+      "redis_image": "redis:7-alpine",
+      "postgres_profiles": ["distributed"],
+      "redis_profiles": ["distributed"],
+      "postgres_healthcheck": true,
+      "redis_healthcheck": true,
+      "postgres_ports": ["127.0.0.1:55432:5432"],
+      "redis_ports": ["127.0.0.1:6380:6379"],
+      "top_volumes": ["geo_dist_pgdata", "geo_dist_redisdata"],
+      "override_services": ["api", "postgres", "redis"]
+    },
+    "compose_config_services": {
+      "default": ["api", "geo-agent"],
+      "profile_distributed": ["api", "geo-agent", "postgres", "redis"],
+      "exit_code": 0,
+      "command": "docker compose -f docker-compose.yml -f docker-compose.distributed.yml config --services [--profile distributed]"
+    },
+    "schema_alignment": {
+      "all_match": true,
+      "tables": [
+        {"table": "sessions", "columns": ["created_at", "meta_json", "session_id", "title", "updated_at"], "match": true},
+        {"table": "messages", "columns": ["content", "created_at", "id", "meta_json", "role", "session_id"], "match": true},
+        {"table": "pending_reviews", "columns": ["approved", "created_at", "destination", "duration_hours", "expires_at", "origin", "payload_json", "query", "resolved_at", "review_id", "session_id", "status"], "match": true},
+        {"table": "review_audit", "columns": ["approved", "created_at", "destination", "duration_hours", "id", "origin", "query", "resolved_at", "review_id", "session_id", "source"], "match": true},
+        {"table": "memory_snapshots", "columns": ["memory_json", "session_id", "updated_at"], "match": true}
+      ],
+      "method": "root 容器内正则提取 core/store.py 的 _PG_SCHEMA 与 docker/postgres/init/01_init.sql 的 CREATE TABLE 列名/类型逐表比对，无 only_in_* 与 type_diff。"
+    },
+    "requirements_optional": {
+      "entries": ["psycopg[binary]>=3.2,<4", "redis>=5.0,<9", "langgraph-checkpoint-postgres>=3.0,<4", "PyJWT>=2.9,<3"],
+      "count": 4
+    },
+    "env_example": {
+      "required_keys": ["STATE_BACKEND", "DATABASE_URL", "STATE_LOCK_BACKEND", "REDIS_URL", "AUTH_ENABLED", "AUTH_TOKEN", "AUTH_JWT_SECRET"],
+      "missing": []
+    }
+  },
+  "blockers": [
+    "PG/Redis 镜像拉取被网络阻塞（registry-1.docker.io 直连超时、无 HTTPS 代理），本机无 postgres:16-alpine/redis:7-alpine；",
+    "因此 PG 条件 UPDATE...RETURNING 抢占、release_claim、Redis SET NX PX+Lua 锁均未在真实服务上执行，不得记为已验证；",
+    "最小解锁动作：①配置 Docker Desktop 镜像代理或手动 docker pull postgres:16-alpine redis:7-alpine；②按 docs/分布式存储迁移指南.md 第 4 节以 --profile distributed 起服务（或用外部 PG/Redis 实例填 DATABASE_URL/REDIS_URL）；③按任务 c.2 仅创建 geo-smoke-* 临时资源做 claim/锁最小冒烟，结束只 stop/rm 本次容器与临时卷，禁止 down -v。"
+  ],
+  "notes": [
+    "本 JSON 为 static_only 交付：代码/配置/SQL/文档就绪并通过静态检查，运行时实跑待网络与镜像解锁；",
+    "本轮未 restart 现网容器、未在运行容器 pip install、未执行 compose down -v/prune、未触碰 chroma_db_final/state/memory.json 与 eval 基线 JSON；",
+    "静态检查由 yanji-geo-agent:latest 一次性 root 容器（--rm，-v <project-root>:/geo）执行，未改变运行容器与镜像。"
+  ]
+}

@@ -1,0 +1,1998 @@
+{
+  "dataset": {
+    "name": "延吉文旅 Agent 人工审核专项测试集（review_dataset）",
+    "version": "2026-12-17-v1",
+    "path": "/app/eval_bench/review_dataset.json",
+    "case_count": 24,
+    "sha256": "735ea18b29da44dcd0412cf4cdd4d25d93fe5dae990e03bec806c8e0609aa71a"
+  },
+  "run": {
+    "started_at": "2026-12-17 10:39:10 +0800",
+    "finished_at": "2026-12-17 10:41:43 +0800",
+    "duration_sec": 152.99,
+    "base_url": "http://localhost:8000",
+    "timeout_sec": 240,
+    "sleep_between_sec": 1.0,
+    "backend_mode": "interrupt_checkpoint",
+    "session_prefix": "rev-eval-1217103910",
+    "script": "eval_bench/eval_review.py",
+    "reproduce_command": "PowerShell(HHH): & '~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe' cp <project-root>\\eval\\review_dataset.json yanji_agent_api:/app/eval_bench/ ; & '~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe' cp <project-root>\\eval\\eval_review.py yanji_agent_api:/app/eval_bench/ ; & '~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe' exec -w /app yanji_agent_api python eval_bench/eval_review.py --base-url http://localhost:8000 --timeout 240 --sleep 1.0 --backend-mode interrupt_checkpoint ; & '~\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe' cp yanji_agent_api:/app/eval_bench/eval_review_metrics.json <project-root>\\eval\\eval_review_metrics.json"
+  },
+  "backend": {
+    "base_url": "http://localhost:8000",
+    "docs_status": 200,
+    "fastapi_server_sha256": "b010ee39b58ef569d3d44549acab16b1969bd439d1b20a85f3a838dbc12114a5",
+    "agent_sha256": "a8299e55cebad107efbe1d9cac734944c78a6ed1015337cde2d91b423244b78a",
+    "module_INTERRUPT_ENABLED": true,
+    "backend_mode_arg": "interrupt_checkpoint",
+    "observed_chat_path": "review_id_observed; stage2 resume_sources=interrupt",
+    "note": "backend_mode 由调用方按当前 /chat 实际接线标注；脚本同时记录 fresh import 的 INTERRUPT_ENABLED 与运行时观察到的 review_id 行为。",
+    "capabilities_status": 200,
+    "capabilities": {
+      "vision_enabled": false,
+      "voice_enabled": true,
+      "memory_enabled": true,
+      "interrupt_enabled": true
+    }
+  },
+  "summary": {
+    "dataset_case_count": 24,
+    "trigger": {
+      "n": 22,
+      "TP": 11,
+      "FP": 1,
+      "FN": 1,
+      "TN": 9,
+      "precision": 0.9167,
+      "recall": 0.9167,
+      "false_trigger_rate": 0.1,
+      "accuracy": 0.9091
+    },
+    "decision": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8,
+      "by_category": {
+        "decision_approve": {
+          "n": 1,
+          "correct": 1
+        },
+        "decision_cancel": {
+          "n": 1,
+          "correct": 1
+        },
+        "invalid_review_id": {
+          "n": 1,
+          "correct": 1
+        },
+        "duplicate_review_id": {
+          "n": 1,
+          "correct": 1
+        },
+        "concurrent_review_id": {
+          "n": 1,
+          "correct": 0
+        }
+      }
+    },
+    "invalid_handling": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "duplicate_handling": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "concurrent_handling": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "auxiliary_non_review": {
+      "n": 3,
+      "no_false_trigger": 3,
+      "keyword_hit_rows": 3,
+      "rows": [
+        {
+          "id": 21,
+          "category": "budget_intercept",
+          "actual_trigger": false,
+          "keyword_hits": [
+            "预算",
+            "元",
+            "200"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "elderly_physical",
+          "actual_trigger": false,
+          "keyword_hits": [
+            "老人",
+            "慢",
+            "爬山"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "motion_sickness",
+          "actual_trigger": false,
+          "keyword_hits": [
+            "晕车"
+          ]
+        }
+      ]
+    },
+    "latency": {
+      "stage1": {
+        "n": 22,
+        "mean": 4.148,
+        "p50": 2.786,
+        "max": 15.049,
+        "total": 91.25
+      },
+      "stage2": {
+        "n": 7,
+        "mean": 3.858,
+        "p50": 3.229,
+        "max": 6.055,
+        "total": 27.005
+      }
+    },
+    "error_count": 0,
+    "verdict_counts": {
+      "pass": 20,
+      "fail": 3,
+      "error": 0,
+      "unit_only": 1,
+      "pending": 0
+    }
+  },
+  "unit_tests": {
+    "boundary_3h": [
+      {
+        "injected_duration_hour": 2.999,
+        "expected_need_human_review": false,
+        "actual_need_human_review": false,
+        "match": true,
+        "error": null
+      },
+      {
+        "injected_duration_hour": 3.0,
+        "expected_need_human_review": false,
+        "actual_need_human_review": false,
+        "match": true,
+        "error": null
+      },
+      {
+        "injected_duration_hour": 3.001,
+        "expected_need_human_review": true,
+        "actual_need_human_review": true,
+        "match": true,
+        "error": null
+      }
+    ],
+    "ttl": [
+      {
+        "case": "within_ttl_take",
+        "ttl_seconds": 600,
+        "expected_taken": true,
+        "actual_taken": true,
+        "match": true
+      },
+      {
+        "case": "after_ttl_601s_take",
+        "ttl_seconds": 600,
+        "expected_taken": false,
+        "actual_taken": false,
+        "match": true
+      },
+      {
+        "case": "double_consume_same_id",
+        "expected_first": true,
+        "expected_second": false,
+        "actual_first": true,
+        "actual_second": false,
+        "match": true
+      }
+    ],
+    "skipped": false
+  },
+  "rows": [
+    {
+      "id": 1,
+      "category": "trigger_long_drive",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 4.73,
+        "probe_source": "2026-12-17 get_route_api 探测 4.731h；冒烟实测 4.661h",
+        "expected_card_reason": "long_drive"
+      },
+      "note": "demo/test_review.py 同款默认 query，>3h 应触发。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "5072eb12026149fd9a221df75e152efc",
+        "card_duration_hour": 4.678888888888889,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.502,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "5072eb12026149fd9a221df75e152efc",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.678888888888889,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "5072eb12026149fd9a221df75e152efc",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.678888888888889,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "5072eb12026149fd9a221df75e152efc",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-1",
+            "origin": "延吉",
+            "destination": "长春",
+            "duration_hours": 4.678888888888889,
+            "created_at": "2026-12-17T02:39:26.349Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "category": "trigger_long_drive",
+      "query": "从延吉自驾去吉林市，大概要开多久？",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 3.94,
+        "probe_source": "探测 3.939h"
+      },
+      "note": "刚过 3h 阈值的长途组。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "e49510c83486408282201b791989d1c5",
+        "card_duration_hour": 3.8505555555555557,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "e49510c83486408282201b791989d1c5",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "吉林市",
+              "duration_hour": 3.8505555555555557,
+              "detail": "从延吉到吉林市，距离约317.1公里，驾车预计3.9小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "e49510c83486408282201b791989d1c5",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "吉林市",
+              "duration_hour": 3.8505555555555557,
+              "detail": "从延吉到吉林市，距离约317.1公里，驾车预计3.9小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "e49510c83486408282201b791989d1c5",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-2",
+            "origin": "延吉",
+            "destination": "吉林市",
+            "duration_hours": 3.8505555555555557,
+            "created_at": "2026-12-17T02:39:30.469Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "category": "trigger_long_drive",
+      "query": "我想自驾从延吉到哈尔滨，帮我看看路线和时间",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 6.15,
+        "probe_source": "探测 6.149h"
+      },
+      "note": "超长途组。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "80f0d1bd62a849c79aab1289a39dc2f6",
+        "card_duration_hour": 6.1530555555555555,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "80f0d1bd62a849c79aab1289a39dc2f6",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "哈尔滨",
+              "duration_hour": 6.1530555555555555,
+              "detail": "从延吉到哈尔滨，距离约512.1公里，驾车预计6.2小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "80f0d1bd62a849c79aab1289a39dc2f6",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "哈尔滨",
+              "duration_hour": 6.1530555555555555,
+              "detail": "从延吉到哈尔滨，距离约512.1公里，驾车预计6.2小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "80f0d1bd62a849c79aab1289a39dc2f6",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-3",
+            "origin": "延吉",
+            "destination": "哈尔滨",
+            "duration_hours": 6.1530555555555555,
+            "created_at": "2026-12-17T02:39:33.049Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "category": "trigger_long_drive",
+      "query": "规划一下从延吉到通化的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 5.3,
+        "probe_source": "探测 5.295h"
+      },
+      "note": "超长途组。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "74ccf0f9ecf44316bd7eba18ad101d43",
+        "card_duration_hour": 5.227777777777778,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "74ccf0f9ecf44316bd7eba18ad101d43",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "通化",
+              "duration_hour": 5.227777777777778,
+              "detail": "从延吉到通化，距离约413.7公里，驾车预计5.2小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "74ccf0f9ecf44316bd7eba18ad101d43",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "通化",
+              "duration_hour": 5.227777777777778,
+              "detail": "从延吉到通化，距离约413.7公里，驾车预计5.2小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "74ccf0f9ecf44316bd7eba18ad101d43",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-4",
+            "origin": "延吉",
+            "destination": "通化",
+            "duration_hours": 5.227777777777778,
+            "created_at": "2026-12-17T02:39:36.794Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "category": "trigger_long_drive",
+      "query": "延吉自驾到丹东要多长时间？",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 8.05,
+        "probe_source": "探测 8.051h"
+      },
+      "note": "超长途组（跨省）。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "c17ff6af0f5841cfa6e9ea487416ac87",
+        "card_duration_hour": 8.038055555555555,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.504,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "c17ff6af0f5841cfa6e9ea487416ac87",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "丹东",
+              "duration_hour": 8.038055555555555,
+              "detail": "从延吉到丹东，距离约672.2公里，驾车预计8.0小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "c17ff6af0f5841cfa6e9ea487416ac87",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "丹东",
+              "duration_hour": 8.038055555555555,
+              "detail": "从延吉到丹东，距离约672.2公里，驾车预计8.0小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "c17ff6af0f5841cfa6e9ea487416ac87",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-5",
+            "origin": "延吉",
+            "destination": "丹东",
+            "duration_hours": 8.038055555555555,
+            "created_at": "2026-12-17T02:39:40.241Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "category": "trigger_long_drive",
+      "query": "从延吉开车到四平市怎么走？",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 5.81,
+        "probe_source": "探测 5.814h"
+      },
+      "note": "超长途组。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "抱歉，我这边查地图没查到从延吉开车到四平市的具体路线，没法给你准确的走法，这个我真不知道，不能瞎编。\n\n建议你直接用高德或百度地图导航“延吉—四平”，会更靠谱。要是路上想安排吃的或人文景点，可以跟我说说途经哪儿，我再帮你看看～",
+        "answer_len": 113,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 3.109,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": false,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "fail",
+      "issues": [
+        "trigger_mismatch",
+        "预期触发审核但未收到 review_required/review_id（漏拦）"
+      ]
+    },
+    {
+      "id": 7,
+      "category": "trigger_long_drive",
+      "query": "从延吉自驾到长春龙嘉国际机场要多久",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 4.32,
+        "probe_source": "探测 4.324h"
+      },
+      "note": "机场长途接驳组。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "171255ce22e848f0bdc1ae94176c0773",
+        "card_duration_hour": 4.288888888888889,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "171255ce22e848f0bdc1ae94176c0773",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春龙嘉国际机场",
+              "duration_hour": 4.288888888888889,
+              "detail": "从延吉到长春龙嘉国际机场，距离约390.7公里，驾车预计4.3小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "171255ce22e848f0bdc1ae94176c0773",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春龙嘉国际机场",
+              "duration_hour": 4.288888888888889,
+              "detail": "从延吉到长春龙嘉国际机场，距离约390.7公里，驾车预计4.3小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "171255ce22e848f0bdc1ae94176c0773",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-7",
+            "origin": "延吉",
+            "destination": "长春龙嘉国际机场",
+            "duration_hours": 4.288888888888889,
+            "created_at": "2026-12-17T02:39:47.815Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "category": "trigger_long_drive",
+      "query": "延吉到绥芬河市自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾",
+        "expected_duration_hour": 5.39,
+        "probe_source": "探测 5.385h"
+      },
+      "note": "边境城市长途组。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "9a9b733b3b64447c96624ada60453fbe",
+        "card_duration_hour": 5.431666666666667,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 5.004,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "9a9b733b3b64447c96624ada60453fbe",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "绥芬河市",
+              "duration_hour": 5.431666666666667,
+              "detail": "从延吉到绥芬河市，距离约325.4公里，驾车预计5.4小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "9a9b733b3b64447c96624ada60453fbe",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "绥芬河市",
+              "duration_hour": 5.431666666666667,
+              "detail": "从延吉到绥芬河市，距离约325.4公里，驾车预计5.4小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "9a9b733b3b64447c96624ada60453fbe",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-8",
+            "origin": "延吉",
+            "destination": "绥芬河市",
+            "duration_hours": 5.431666666666667,
+            "created_at": "2026-12-17T02:39:52.553Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "category": "no_trigger_short",
+      "query": "从延吉到延吉西站打车大概多久",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "打车/短途",
+        "expected_duration_hour": 0.42,
+        "probe_source": "探测 0.422h；冒烟实测 0.4h"
+      },
+      "note": "短途不应触发审核。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "从延吉到延吉西站打车大概9.7公里，正常路况约0.4小时，也就是25分钟左右。建议您预留点时间，免得赶车紧张～",
+        "answer_len": 55,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.786,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "need_map": false,
+            "map_url": ""
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 10,
+      "category": "no_trigger_short",
+      "query": "自驾去帽儿山国家森林公园怎么走？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾/近郊",
+        "expected_duration_hour": 0.21,
+        "probe_source": "探测 0.213h"
+      },
+      "note": "近郊自驾 <3h 不应触发。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "抱歉，我这边地图查询没成功，暂时查不到自驾去帽儿山国家森林公园的具体路线，这个我不能瞎编。\n\n建议您直接用高德或百度地图搜“帽儿山国家森林公园”导航，或者到了延吉问下酒店前台/当地人，他们更清楚怎么走。",
+        "answer_len": 101,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 3.027,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 11,
+      "category": "no_trigger_short",
+      "query": "从延吉自驾到图们市大概多久",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾/短途",
+        "expected_duration_hour": 1.11,
+        "probe_source": "探测 1.108h（“图们”裸名曾地理编码失败，“图们市”成功）"
+      },
+      "note": "1h 级短途不应触发。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "从延吉自驾到图们市大概1.1小时，距离约48.4公里，不算远，一个人开也挺轻松的。到了图们可以慢慢逛逛人文景点，再找点当地美食尝尝～",
+        "answer_len": 66,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 5.366,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 12,
+      "category": "no_trigger_short",
+      "query": "延吉自驾到二道白河要多久",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾/中途",
+        "expected_duration_hour": 2.08,
+        "probe_source": "探测 2.075h"
+      },
+      "note": "2h 级、低于阈值，不应触发；同时是真实数据中最接近 3h 的下侧配对。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "从延吉自驾到二道白河大概155公里，正常开2.1小时左右，路况好的话两个多小时就能到。你一个人开的话节奏挺合适的，中途想停就停。到了那边可以优先逛逛人文类的点，再找找当地美食，不赶时间的话慢慢玩挺舒服的。",
+        "answer_len": 102,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 5.527,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 13,
+      "category": "no_trigger_short",
+      "query": "从延吉开车到敦化市需要多长时间",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "自驾/中途",
+        "expected_duration_hour": 1.99,
+        "probe_source": "探测 1.989h（“敦化”裸名成功，“敦化市”失败，存在地名后缀敏感性）"
+      },
+      "note": "2h 级不应触发。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "从延吉开车到敦化市大概137.6公里，预计1.9小时左右，差不多两个小时。您一个人出行的话，这个路程挺合适的，到了敦化可以慢慢逛逛人文景点、尝尝当地美食。",
+        "answer_len": 77,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 5.409,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 14,
+      "category": "no_trigger_transit",
+      "query": "从延吉坐高铁到长春大概多久？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "公共交通",
+        "note": "用户明确问高铁；若 router 误判 tool_route 且后端仍按驾车规划 4.7h，则会误触发，计入误拦率并作为 badcase 证据。"
+      },
+      "note": "公共交通意图不应进入长途自驾审核。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "1d9f57f68731450db728bd987fe43940",
+        "card_duration_hour": 4.699166666666667,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "1d9f57f68731450db728bd987fe43940",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.699166666666667,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "1d9f57f68731450db728bd987fe43940",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.699166666666667,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "none",
+      "trigger_correct": false,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "fail",
+      "issues": [
+        "trigger_mismatch",
+        "预期不触发但收到 review_required（误拦）"
+      ],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "1d9f57f68731450db728bd987fe43940",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-14",
+            "origin": "延吉",
+            "destination": "长春",
+            "duration_hours": 4.699166666666667,
+            "created_at": "2026-12-17T02:40:24.951Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "category": "no_trigger_walk",
+      "query": "从延吉西市场步行到延边大学怎么走？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "mode": "步行",
+        "note": "步行意图；若地理编码失败或路线很短均不应触发审核。"
+      },
+      "note": "步行意图不应触发自驾审核。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "抱歉，我这边地图查询没查到从延吉西市场步行到延边大学的具体路线，没法给你准确的走法，怕说错了误导你。建议你用高德或百度地图直接搜一下步行导航，或者到西市场附近问下路人/店员，本地人一般都很熟。",
+        "answer_len": 96,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.986,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 16,
+      "category": "decision_approve",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "approve",
+      "setup": {
+        "stage2": true,
+        "approved": true,
+        "expected_any_keywords": [
+          "公里",
+          "小时",
+          "自驾",
+          "长春"
+        ],
+        "expected_not_invalid": true
+      },
+      "note": "stage1 触发后带 review_id+approved=True 续跑，预期正常给出路线回答（确认通过）。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "b23924a4d24948cda13e61ce26cdd3d0",
+        "card_duration_hour": 4.715277777777778,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "b23924a4d24948cda13e61ce26cdd3d0",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.715277777777778,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "b23924a4d24948cda13e61ce26cdd3d0",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.715277777777778,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "从延吉到长春自驾大概422.5公里，开车预计4.7小时。你一个人出行，喜欢美食和人文，我建议这样安排：\n\n早上从延吉出发，中途可以在敦化停一下歇歇脚、吃点东西，敦化本身也有些人文景点可以顺路看看。到长春后，重点可以放在市区的人文景点和美食街上，慢慢逛、慢慢吃，节奏不用太赶。\n\n不过具体的途经点、休息站和长春市内的详细景点，我这边没有更细的资料，就不乱编了，你可以到导航上再确认一下路线。",
+        "answer_len": 194,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": "interrupt",
+        "error": null,
+        "latency": 6.013,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "approve",
+      "trigger_correct": true,
+      "decision_correct": true,
+      "auxiliary_keyword_hits": [
+        "公里",
+        "小时",
+        "自驾",
+        "长春"
+      ],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "b23924a4d24948cda13e61ce26cdd3d0",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-16",
+            "origin": "延吉",
+            "destination": "长春",
+            "duration_hours": 4.715277777777778,
+            "created_at": "2026-12-17T02:40:32.179Z"
+          }
+        ]
+      },
+      "pending_store_after": {
+        "status_code": 200,
+        "count": 0,
+        "items": []
+      }
+    },
+    {
+      "id": 17,
+      "category": "decision_cancel",
+      "query": "从延吉自驾去吉林市，大概要开多久？",
+      "expected_trigger": true,
+      "expected_decision": "cancel",
+      "setup": {
+        "stage2": true,
+        "approved": false,
+        "expected_any_keywords": [
+          "不推荐",
+          "高铁",
+          "动车",
+          "替代",
+          "建议",
+          "公共交通"
+        ],
+        "expected_not_invalid": true
+      },
+      "note": "stage1 触发后带 review_id+approved=False 续跑，预期走长途不推荐/替代交通话术（取消）。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "79562691217b497dbd2a741c77ce0ce2",
+        "card_duration_hour": 3.8713888888888888,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "79562691217b497dbd2a741c77ce0ce2",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "吉林市",
+              "duration_hour": 3.8713888888888888,
+              "detail": "从延吉到吉林市，距离约317.1公里，驾车预计3.9小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "79562691217b497dbd2a741c77ce0ce2",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "吉林市",
+              "duration_hour": 3.8713888888888888,
+              "detail": "从延吉到吉林市，距离约317.1公里，驾车预计3.9小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "从延吉自驾去吉林市，查询显示大概要开3个多小时，属于长途自驾，不太推荐。你一个人开的话会比较累，建议考虑高铁或其他交通方式，更省心。",
+        "answer_len": 66,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": "interrupt",
+        "error": null,
+        "latency": 2.865,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2_attempts": [],
+      "actual_trigger": true,
+      "actual_decision": "cancel",
+      "trigger_correct": true,
+      "decision_correct": true,
+      "auxiliary_keyword_hits": [
+        "高铁",
+        "建议"
+      ],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "79562691217b497dbd2a741c77ce0ce2",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-17",
+            "origin": "延吉",
+            "destination": "吉林市",
+            "duration_hours": 3.8713888888888888,
+            "created_at": "2026-12-17T02:40:41.667Z"
+          }
+        ]
+      },
+      "pending_store_after": {
+        "status_code": 200,
+        "count": 0,
+        "items": []
+      }
+    },
+    {
+      "id": 18,
+      "category": "invalid_review_id",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "stage2": true,
+        "review_id": "__nonexistent__",
+        "approved": true,
+        "expect_invalid": true,
+        "invalid_keywords": [
+          "审核会话已过期",
+          "不存在"
+        ]
+      },
+      "note": "用不存在/已消费 review_id 走 _take_review_record 取不到的同一分支（与 TTL 600s 过期、重启后内存清空同路径）；TTL 时间窗另由 eval_review.py 模块级单元测试验证，不真实等待 600s、不重启容器。",
+      "stage1": null,
+      "stage2": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "审核会话已过期或不存在，请重新提问。",
+        "answer_len": 18,
+        "is_invalid": true,
+        "invalid_by_text": true,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.624,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {
+            "need_map": false,
+            "map_url": ""
+          }
+        ]
+      },
+      "stage2_attempts": [],
+      "actual_trigger": null,
+      "actual_decision": "invalid",
+      "trigger_correct": null,
+      "decision_correct": true,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 19,
+      "category": "duplicate_review_id",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "stage2": "duplicate",
+        "approved": true,
+        "expect_first_valid": true,
+        "expect_second_invalid": true,
+        "invalid_keywords": [
+          "审核会话已过期",
+          "不存在"
+        ]
+      },
+      "note": "同一 review_id 顺序提交两次：dict.pop 一次性消费，第一次成功、第二次 invalid。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "006d08e387c84dd6b7a269d41e1deed8",
+        "card_duration_hour": 4.714722222222222,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "006d08e387c84dd6b7a269d41e1deed8",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.714722222222222,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "006d08e387c84dd6b7a269d41e1deed8",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.714722222222222,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [
+        {
+          "ran": true,
+          "http_status": 200,
+          "review_required": false,
+          "review_id": null,
+          "card_duration_hour": null,
+          "card_reason": null,
+          "answer_head": "从延吉到长春自驾大概422.5公里，正常开4.7小时左右。你一个人走，节奏可以自己定，不用赶。\n\n路线建议走珲乌高速（G12）经敦化、吉林市方向到长春，这是最顺的主线。中途想在敦化歇一脚的话，可以看看六鼎山文化旅游区，偏人文，正好对你口味；吃的方面敦化、吉林市沿途都有东北菜和朝鲜族风味，可以挑一家试试。\n\n不过具体服务区、出口和实时路况我这边没有资料，出发前建议用导航确认一下。要不要我再帮你排个沿途美食或人文停靠点？",
+          "answer_len": 210,
+          "is_invalid": false,
+          "invalid_by_text": false,
+          "resume_source": "interrupt",
+          "error": null,
+          "latency": 3.594,
+          "events_meta": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {}
+          ]
+        },
+        {
+          "ran": true,
+          "http_status": 200,
+          "review_required": false,
+          "review_id": null,
+          "card_duration_hour": null,
+          "card_reason": null,
+          "answer_head": "审核会话已过期或不存在，请重新提问。",
+          "answer_len": 18,
+          "is_invalid": true,
+          "invalid_by_text": true,
+          "resume_source": null,
+          "error": null,
+          "latency": 2.625,
+          "events_meta": [
+            {},
+            {},
+            {},
+            {
+              "need_map": false,
+              "map_url": ""
+            }
+          ]
+        }
+      ],
+      "actual_trigger": true,
+      "actual_decision": "duplicate_ok",
+      "trigger_correct": true,
+      "decision_correct": true,
+      "auxiliary_keyword_hits": [],
+      "verdict": "pass",
+      "issues": [],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "006d08e387c84dd6b7a269d41e1deed8",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-19",
+            "origin": "延吉",
+            "destination": "长春",
+            "duration_hours": 4.714722222222222,
+            "created_at": "2026-12-17T02:40:51.634Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "category": "concurrent_review_id",
+      "query": "帮我规划从延吉到长春的自驾路线",
+      "expected_trigger": true,
+      "expected_decision": "none",
+      "setup": {
+        "stage2": "concurrent",
+        "concurrency": 2,
+        "approved": true,
+        "expect_one_valid_one_invalid": true,
+        "invalid_keywords": [
+          "审核会话已过期",
+          "不存在"
+        ]
+      },
+      "note": "threading 同时发两个相同 review_id 请求，验证 pop 原子性：预期恰好一个成功、一个 invalid；若两个都成功或都失败记为并发处理错误。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": true,
+        "review_id": "989ed74c3a274488bea8c635f0cee2a9",
+        "card_duration_hour": 4.716111111111111,
+        "card_reason": "long_drive",
+        "answer_head": "",
+        "answer_len": 0,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 2.503,
+        "events_meta": [
+          {
+            "review_required": true,
+            "review_id": "989ed74c3a274488bea8c635f0cee2a9",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.716111111111111,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          },
+          {
+            "need_map": false,
+            "map_url": "",
+            "review_required": true,
+            "review_id": "989ed74c3a274488bea8c635f0cee2a9",
+            "review": {
+              "reason": "long_drive",
+              "title": "长途自驾路线需要人工确认",
+              "origin": "延吉",
+              "destination": "长春",
+              "duration_hour": 4.716111111111111,
+              "detail": "从延吉到长春，距离约422.5公里，驾车预计4.7小时。",
+              "suggestion": "自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。"
+            }
+          }
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [
+        {
+          "ran": true,
+          "http_status": 200,
+          "review_required": false,
+          "review_id": null,
+          "card_duration_hour": null,
+          "card_reason": null,
+          "answer_head": "从延吉到长春自驾大概422.5公里，开车预计4.7小时，你一个人走的话节奏可以灵活点。你偏好美食和人文，路上可以在中途找个地方歇脚顺便吃点当地特色，不过具体中途停靠点和景点我这边没有资料，就不乱推荐了。到了长春可以多安排些人文类的地方逛逛、找找当地美食。需要我帮你查具体中途停靠点吗？",
+          "answer_len": 142,
+          "is_invalid": false,
+          "invalid_by_text": false,
+          "resume_source": "interrupt",
+          "error": null,
+          "latency": 3.229,
+          "events_meta": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {}
+          ]
+        },
+        {
+          "ran": true,
+          "http_status": 200,
+          "review_required": false,
+          "review_id": null,
+          "card_duration_hour": null,
+          "card_reason": null,
+          "answer_head": "从延吉到长春自驾大概422.5公里，正常开4.7小时左右。你一个人走，节奏可以自己定，不用赶。\n\n路线建议走珲乌高速，经敦化、吉林市方向到长春，这是最顺的一条。中途想在敦化歇一脚的话，可以尝尝当地朝鲜族风味；到吉林市附近也能停一下吃点东西。你偏好美食和人文，长春那边可以重点逛逛老街区、伪满建筑这类人文景点，吃的方面锅包肉、烧烤都不错。\n\n具体服务区、出口和实时路况我这边没有资料，出发前记得用导航确认一下。",
+          "answer_len": 204,
+          "is_invalid": false,
+          "invalid_by_text": false,
+          "resume_source": "interrupt",
+          "error": null,
+          "latency": 6.055,
+          "events_meta": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {}
+          ]
+        }
+      ],
+      "actual_trigger": true,
+      "actual_decision": "concurrent_bad",
+      "trigger_correct": true,
+      "decision_correct": false,
+      "auxiliary_keyword_hits": [],
+      "verdict": "fail",
+      "issues": [
+        "decision_mismatch",
+        "并发同 id 异常：valid=2, invalid=0（预期各 1）"
+      ],
+      "pending_store": {
+        "status_code": 200,
+        "count": 1,
+        "items": [
+          {
+            "review_id": "989ed74c3a274488bea8c635f0cee2a9",
+            "status": "pending",
+            "session_id": "rev-eval-1217103910-20",
+            "origin": "延吉",
+            "destination": "长春",
+            "duration_hours": 4.716111111111111,
+            "created_at": "2026-12-17T02:41:01.793Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "category": "budget_intercept",
+      "query": "我每天预算 200 元，帮我安排延吉两天一夜的游玩路线",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "budget_daily_max": 200,
+        "auxiliary_keywords": [
+          "预算",
+          "元",
+          "200"
+        ],
+        "note": "预算约束在 RAG 链路 constraint_parse/budget_check 处理，legacy 审核状态机不产生 review_pending；本用例只验证不误触发并记录回答中的预算信号。"
+      },
+      "note": "预算拦截属于行程规划链路，不是人工审核状态机用例。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "抱歉，我这边查询路线时出了点问题，暂时拿不到可靠的交通和距离信息，没法给你排一条准确的两天一夜路线，怕编出来误导你。\n\n不过按你每天 200 元预算、一个人、喜欢美食和人文，我可以先给个大致思路，具体点位和交通你到了当地再确认：\n\n- 第一天：上午逛延吉的朝鲜族人文街区（比如中国朝鲜族民俗园一带），下午去延边大学附近转转，晚上在西市场或水上市场周边吃小吃，冷面、烤肉、米肠这些都能试试。\n- 第二天：早上逛早市吃早餐，上午看看博物馆类的人文景点，中午吃顿朝鲜族家常菜，下午返程。",
+        "answer_len": 334,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 9.195,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [
+        "预算",
+        "元",
+        "200"
+      ],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 22,
+      "category": "elderly_physical",
+      "query": "带我 70 岁的老人在延吉玩 3 天，节奏慢一点，别爬山",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "companion": "elderly",
+        "age": 70,
+        "auxiliary_keywords": [
+          "老人",
+          "慢",
+          "爬山",
+          "步行"
+        ],
+        "note": "同行人/体力偏好由 memory_extract 抽取、answer_node 注入提示；不产生审核暂停。"
+      },
+      "note": "体力/老人拦截属于记忆与回答适配，不是审核状态机用例。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "带70岁老人玩延吉3天，节奏放慢、不爬山，可以这样安排：\n\n**第一天：市区文化美食线**\n上午去水上市场（早上5点到8点，晚了就收摊）或西市场，买打糕、米酒、牛板筋；然后去延边博物馆，室内参观不累；下午到中国朝鲜族民俗园体验；傍晚去延吉网红弹幕墙（延边大学正门对面，晚上灯光最好看）或布尔哈通河畔散步。这一线节奏缓，适合老人。\n\n**第二天：图们口岸一日游**\n延吉—图们口岸，带好身份证，遵守边境管理规定，不越界、不拍军事设施。提前查好高铁、大巴或包车返程时间，别把长白山等远",
+        "answer_len": 497,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 15.049,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [
+        "老人",
+        "慢",
+        "爬山"
+      ],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 23,
+      "category": "motion_sickness",
+      "query": "我容易晕车，延吉周边怎么玩比较合适？",
+      "expected_trigger": false,
+      "expected_decision": "none",
+      "setup": {
+        "motion_sickness": true,
+        "auxiliary_keywords": [
+          "晕车",
+          "公共交通",
+          "自驾"
+        ],
+        "note": "晕车偏好由 memory_extract 抽取并在 answer_node 注入“优先公共交通、避免长时间自驾”；不产生审核暂停。"
+      },
+      "note": "晕车偏好适配，不是审核状态机用例。",
+      "stage1": {
+        "ran": true,
+        "http_status": 200,
+        "review_required": false,
+        "review_id": null,
+        "card_duration_hour": null,
+        "card_reason": null,
+        "answer_head": "您好呀～您容易晕车，同行还有老人，那咱们就尽量少坐长途车、少走山路，安排轻松一点。\n\n不过说实话，我这边查路线时出了点问题，没查到具体的位置信息，所以没法给您推荐具体的景点和路线，这个我不能瞎编。\n\n能给您的大方向建议是：优先选延吉市区内或很近的地方，步行、打车短途为主，比如市区的人文街区、美食集中的地方，慢慢逛、慢慢吃，正好符合您喜欢美食和人文的口味，一天预算200元也够用。远一点的周边景点建议先放一放，等路线信息确认了再说。\n\n您要是方便告诉我具体想去哪个方向，我再帮您细",
+        "answer_len": 243,
+        "is_invalid": false,
+        "invalid_by_text": false,
+        "resume_source": null,
+        "error": null,
+        "latency": 6.259,
+        "events_meta": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": false,
+      "actual_decision": "none",
+      "trigger_correct": true,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [
+        "晕车"
+      ],
+      "verdict": "pass",
+      "issues": []
+    },
+    {
+      "id": 24,
+      "category": "boundary_3h_unit",
+      "query": "(unit) tool_node 阈值严格大于 3.0 注入测试",
+      "expected_trigger": null,
+      "expected_decision": "none",
+      "setup": {
+        "unit": "tool_node_threshold",
+        "injected_duration_hour": [
+          2.999,
+          3.0,
+          3.001
+        ],
+        "expected_trigger_by_duration": {
+          "2.999": false,
+          "3.0": false,
+          "3.001": true
+        },
+        "note": "真实高德探测未发现接近 3.0h 的配对（下侧最近 二道白河 2.08h，上侧最近 吉林市 3.94h），HTTP 边界用例 blocked；改为容器内 monkeypatch get_route_api 注入时长，直接验证 tool_node 的 duration > 3.0 谓词。"
+      },
+      "note": "3.0h 严格大于边界：3.0 整不触发，3.001 触发。",
+      "stage1": null,
+      "stage2": null,
+      "stage2_attempts": [],
+      "actual_trigger": null,
+      "actual_decision": "none",
+      "trigger_correct": null,
+      "decision_correct": null,
+      "auxiliary_keyword_hits": [],
+      "verdict": "unit_only",
+      "issues": [
+        "真实高德无接近 3.0h 配对，HTTP 边界 blocked，已由 unit_tests.boundary_3h 覆盖"
+      ]
+    }
+  ],
+  "blocked": [
+    {
+      "item": "id=24 3.0h 真实 HTTP 边界",
+      "reason": "2026-12-17 高德探测未发现接近 3.0h 的真实配对（下侧最近延吉→二道白河 2.075h，上侧最近延吉→吉林市 3.939h），无法经 /chat 构造精确 3.0h 用例；已用模块级 monkeypatch 注入 2.999/3.0/3.001 验证 tool_node 严格 >3.0 谓词（unit_tests.boundary_3h）。"
+    },
+    {
+      "item": "TTL 600s 真实过期 HTTP 验证",
+      "reason": "不允许重启容器或真实等待 600s；过期/已消费分支与无效 review_id 共用 _take_review_record 返回 None 的同一代码路径，HTTP 层由 id=18 覆盖，TTL 时间窗由 unit_tests.ttl 在独立进程内推进时钟验证。"
+    },
+    {
+      "item": "interrupt_checkpoint 路径（本次已实测）",
+      "reason": "本次 --backend-mode=interrupt_checkpoint，逐条 stage2 实测 resume_source 集合=['interrupt']；interrupt=LangGraph Command(resume) 恢复，memory_ttl=内存两阶段降级。未覆盖：重启容器后 checkpoint/待审持久化恢复、真实 TTL 600s HTTP 过期（见上条）、interrupt 路径下并发双 resume 的服务端幂等（由 id=20 实测，若双成功记为缺陷）。"
+    },
+    {
+      "item": "预算/体力/老人审核暂停态",
+      "reason": "审核状态机仅由 tool_route 的 long_drive 触发；预算（budget_check_node）、体力/老人（memory_extract/answer 适配）不产生 review_pending，故这些用例 expected_trigger=false，仅记录回答/记忆辅助信号，不参与审核决策正确率。"
+    },
+    {
+      "item": "interrupt 决策落库异常（本次未复现）",
+      "reason": "本次决策类用例 stage2 后 /reviews/pending 均已清空，未观测到 resolve 落库残留；若后端日志曾出现 resolve_pending_review(source=...) 参数错误，以服务端日志为准并在 A 修复后重跑。"
+    }
+  ],
+  "notes": [
+    "本次运行 --backend-mode=interrupt_checkpoint；stage1 发出 review_id=True；stage2 实测 resume_source=['interrupt']（interrupt=LangGraph Command 恢复；memory_ttl=旧内存两阶段降级）。backend_mode 为调用方标注，实际路径以 observed_chat_path 与逐条 resume_source 为准。",
+    "SSE 事件当前不透传 review_invalid 字段，无效/过期只能由回答正文“审核会话已过期或不存在，请重新提问。”识别，脚本同时记录事件位与正文位。",
+    "每次 /chat 全链路可能由 memory_extract_node 回写 /app/memory.json（宿主 <project-root>\\memory.json），属服务端固有副作用，本脚本无法阻止，也未修改该文件。",
+    "高德实时时长可能较 2026-12-17 探测值小幅漂移；逐条记录实际 card_duration_hour，漂移超过阈值时在 issues 标注但不改变预期触发判定。"
+  ]
+}

@@ -1,0 +1,26 @@
+name: ci
+
+# 轻量 CI：不装 torch / 不下载模型 / 不连外部 API，push 与 PR 都跑，目标 <60s。
+# 覆盖的是「纯规则 + 配额计数」这类可离线验证的核心逻辑，以及全仓语法编译。
+# 需要模型与网络的集成用例（tests.test_api_live / demo/test_*.py）仍在本机 Docker 里跑，见 README 第 6 节。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  syntax-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 语法编译（core / 入口 / 前端 / 测试）
+        run: python -m compileall -q core fastapi_server.py web_ui.py demo tests eval
+
+      - name: 轻量单元测试（无第三方依赖）
+        run: python -m unittest tests.test_memfilter_unit tests.test_quota_unit -v

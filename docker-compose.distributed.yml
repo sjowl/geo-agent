@@ -1,0 +1,53 @@
+# ======================================================================
+# #23 存储分布式化 —— docker-compose 覆盖文件示例（override）
+# ----------------------------------------------------------------------
+# 用法（与基础 docker-compose.yml 合并；profile 仍由基础文件声明）：
+#   docker compose -f docker-compose.yml -f docker-compose.distributed.yml \
+#     --profile distributed up -d
+#
+# 说明：
+#   1) 本文件只做“覆盖/补充”，不重复定义基础文件已有的 api / geo-agent 服务；
+#   2) postgres / redis 服务的 profiles: ["distributed"] 声明在基础文件中，
+#      本覆盖文件不改变“默认 docker compose up 不启动它们”的行为；
+#   3) 连接串、令牌建议写在 .env（STATE_BACKEND / DATABASE_URL / REDIS_URL /
+#      AUTH_*），compose 的 environment 优先级高于 env_file，因此下面的环境变量
+#      默认全部注释，避免把密码硬编码进仓库；需要用本文件强制注入时取消注释。
+#   4) 启用后 api 容器与 postgres/redis 在同一 compose 网络，可用服务名
+#      postgres:5432 / redis:6379 访问（无需走宿主映射端口）。
+# ======================================================================
+services:
+  api:
+    environment:
+      # ---- 取消注释即通过本覆盖文件强制分布式模式（.env 同名键会被这里覆盖）----
+      # STATE_BACKEND: postgres
+      # DATABASE_URL: postgresql://geoagent:change_me_db_password@postgres:5432/geoagent
+      # STATE_LOCK_BACKEND: redis
+      # REDIS_URL: redis://redis:6379/0
+      # CHECKPOINTER_BACKEND: postgres
+      # AUTH_ENABLED: "true"
+      # AUTH_TOKEN: "change-me-to-a-long-random-token"
+      # AUTH_JWT_SECRET: "change-me-to-a-long-random-secret"
+      # 覆盖文件加载标记（仅用于冒烟确认合并生效，无业务作用）
+      DISTRIBUTED_OVERRIDE_LOADED: "1"
+
+  postgres:
+    # 可选调优：连接数与慢日志（覆盖基础文件的镜像默认 command）
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - log_min_duration_statement=500ms
+      - -c
+      - timezone=Asia/Shanghai
+
+  redis:
+    # 可选调优：AOF 持久化 + 内存上限与淘汰策略（覆盖基础文件 command）
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru

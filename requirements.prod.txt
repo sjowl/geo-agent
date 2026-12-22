@@ -1,0 +1,27 @@
+# ======================================================================
+# 生产可选项（#P1）：PostgreSQL checkpoint + 驱动 + 分布式锁客户端
+# ----------------------------------------------------------------------
+# 与 requirements.txt 分开，是为了让 Dockerfile 单独加一层安装：
+# 改这里不会让主依赖层（torch / langchain / chroma 等）整层重装。
+#
+# 版本口径来自 requirements.optional.txt 的实测记录
+# （Python 3.10.22 / langgraph 1.2.20 / langgraph-checkpoint 4.3.1）：
+#   psycopg[binary] 3.3.10 / psycopg-pool 3.3.4 / langgraph-checkpoint-postgres 3.2.1
+# 默认运行路径（SQLite + 单实例）不需要这些包，未安装也能正常启动。
+# ======================================================================
+
+# PG 驱动（psycopg v3 二进制版，无需系统 libpq）：PostgresStore 与 PostgresSaver 共用
+psycopg[binary]>=3.2,<4
+
+# LangGraph checkpoint 落 PG：中断/恢复状态多副本共享
+langgraph-checkpoint-postgres>=3.0,<4
+
+# Redis 分布式抢占锁（STATE_LOCK_BACKEND=redis 时使用；SET NX PX + Lua 释放）
+redis>=5.0,<9
+
+# ---------------------------------------------------------------- #生产化（路线图第 2 项）
+# 多 worker / 多副本：gunicorn 进程管理 + uvloop 事件循环（uvicorn worker）。
+# 注意：多 worker 必须配套 PG checkpointer（CHECKPOINTER_BACKEND=postgres）与
+# Redis 配额（REDIS_URL）；SQLite checkpointer 是单进程口径，多 worker 下会互相踩。
+gunicorn>=21.2,<24
+uvloop>=0.19,<1

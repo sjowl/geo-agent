@@ -1,0 +1,147 @@
+# ============================================================
+# docker-compose.yml —— 模块6：代码隔离 + 模型/缓存 Volume 持久化
+# 一键启动：docker compose up -d
+#   api       ：FastAPI 后端（core.agent LangGraph），容器内 8000，不对宿主机暴露
+#   geo-agent ：Streamlit 前端，宿主机访问 http://localhost:8501
+# 说明：
+#   - 模型权重统一挂载到 /root/.cache（HF_HOME 指向此处），重建容器不重复下载
+#   - chroma_db_final / data 挂载，向量库与知识库改动持久化、不进镜像
+#   - 前端通过环境变量 API_BASE_URL=http://api:8000 访问后端（容器内服务名解析）
+# ============================================================
+# 注：Compose v2+ 已不需要顶层 version 字段（保留会触发 obsolete 警告），故省略
+
+services:
+  # 后端 FastAPI 服务
+  api:
+    build: .
+    image: yanji-geo-agent:${IMAGE_TAG:-latest}
+    container_name: yanji_agent_api
+    # 覆盖 Dockerfile 的 CMD，启动后端（模块名 fastapi_server:app）
+    command: ["uvicorn", "fastapi_server:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
+    environment:
+      # Linux 容器使用 Chroma 自带 Rust 后端；不设置时 core/rag.py 会强制
+      # SegmentAPI（需 hnswlib，容器内没有），导致后端启动即崩
+      - CHROMA_API_IMPL=chromadb.api.rust.RustBindingsAPI
+    volumes:
+      - ./chroma_db_final:/app/chroma_db_final
+      - ./data:/app/data
+      # 模块6：模型/缓存挂载到 /root/.cache，权重不打进镜像
+      # 首次启动卷为空时会经 HF_ENDPOINT(hf-mirror) 自动下载 bge-small-zh-v1.5，
+      # 下载后持久化在宿主机 ./model_cache，后续重建容器不再重复下载
+      - ./model_cache:/root/.cache
+      # 多轮记忆持久化：memory.json 挂到宿主机 <project-root>，重建容器不丢记忆
+      - ./memory.json:/app/memory.json
+      # 源码挂载：改完 <project-root> 里的代码只需 docker compose restart 即可生效，
+      # 不用重新 build 镜像（避免 pip 下载超时）；正式交付时也可去掉这两行改用镜像打包
+      - ./core:/app/core
+      - ./fastapi_server.py:/app/fastapi_server.py
+      # 豆包风格前端静态文件
+      - ./web:/app/web:ro
+      # .env 挂载：改配置（如 VISION_API_KEY / ASR_API_KEY）只需 docker compose restart 生效
+      - ./.env:/app/.env:ro
+      # #10/#11 状态持久化：会话/消息/待审/审计/记忆快照（geo_agent.db）与
+      # LangGraph checkpoint（checkpoints.db）落盘到宿主机 ./state，
+      # 容器 restart / compose up 重建后数据不丢（Docker Desktop 自动创建宿主目录）
+      - ./state:/app/state
+      # #10/#11 测试脚本目录挂载：demo/test_persistence.py、demo/test_interrupt.py
+      # 可直接在容器内 /app/demo 运行，同时保证宿主 <project-root>\demo 可见新脚本
+      - ./demo:/app/demo
+    restart: unless-stopped
+    ports:
+      # 豆包风格 Web 前端与 API 同端口：宿主机打开 http://localhost:8000 即用
+      - "8000:8000"
+    expose:
+      - "8000"
+    # api 仅在容器网络内暴露 8000，不发布到宿主机；
+    # 前端 geo-agent 通过服务名 api:8000 访问，宿主机只开放 8501。
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # 前端 Streamlit 服务（沿用原 geo-agent 服务名与 8501 端口）
+  geo-agent:
+    build: .
+    image: yanji-geo-agent:${IMAGE_TAG:-latest}
+    container_name: yanji_agent
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      # 容器内通过服务名 api 访问后端；本地直接运行 web_ui.py 时默认 127.0.0.1:8000
+      - API_BASE_URL=http://api:8000
+      - CHROMA_API_IMPL=chromadb.api.rust.RustBindingsAPI
+    volumes:
+      - ./chroma_db_final:/app/chroma_db_final
+      - ./data:/app/data
+      # 模块6：模型/缓存挂载到 /root/.cache，权重不打进镜像
+      # 首次启动卷为空时会经 HF_ENDPOINT(hf-mirror) 自动下载 bge-small-zh-v1.5，
+      # 下载后持久化在宿主机 ./model_cache，后续重建容器不再重复下载
+      - ./model_cache:/root/.cache
+      # 前端源码挂载：改 web_ui.py 后 restart 即可生效，无需重建镜像
+      - ./core:/app/core
+      - ./web_ui.py:/app/web_ui.py
+      # .env 挂载：与 api 服务保持一致，前端读同一份配置
+      - ./.env:/app/.env:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ===== #23 分布式存储（可选 profile：distributed；默认 docker compose up 不启动）=====
+  # 启用：docker compose --profile distributed up -d
+  # 仅在 STATE_BACKEND=postgres / STATE_LOCK_BACKEND=redis 时需要；
+  # 数据落在独立命名卷 geo_dist_pgdata / geo_dist_redisdata，
+  # 不影响现有 ./state 绑定挂载、现有卷与 yanji_agent_api / yanji_agent 容器。
+  # 端口仅绑定本机回环（127.0.0.1），容器网络内 api 用服务名 postgres:5432 / redis:6379 访问。
+  postgres:
+    image: postgres:16-alpine
+    container_name: geo-agent-postgres
+    profiles: ["distributed"]
+    environment:
+      POSTGRES_USER: geoagent
+      POSTGRES_PASSWORD: change_me_db_password
+      POSTGRES_DB: geoagent
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - geo_dist_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U geoagent -d geoagent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: geo-agent-redis
+    profiles: ["distributed"]
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - geo_dist_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+# #23 分布式服务专用命名卷（与现有绑定挂载隔离；docker compose down 不带 -v 不会删除）
+volumes:
+  geo_dist_pgdata:
+    name: geo_dist_pgdata
+  geo_dist_redisdata:
+    name: geo_dist_redisdata

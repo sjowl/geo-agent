@@ -1,0 +1,101 @@
+{
+  "task": "#15a distributed sqlite smoke",
+  "timestamp": "2026-12-17T20:40:19.793525+08:00",
+  "container": "yanji_agent_api",
+  "image_id": "sha256:a02061135bba52a612daa1cedb1262ecb351c56192611d059e5cb70ef3da6dc9",
+  "backend_mode": "default SQLite (STATE_BACKEND unset -> sqlite; AUTH_ENABLED unset -> false)",
+  "service_restarted_for_23": false,
+  "notes": [
+    "运行中 uvicorn 进程内存仍是 #23 改动前代码（本轮红线：未 restart）；",
+    "demo 脚本经 HTTP 打现网服务，验证默认 SQLite 路径行为不回退；",
+    "新代码文件级/进程级验证由 py_compile、容器内导入自检与 --rm 临时容器 TestClient 覆盖，不等于现网服务已加载 #23 代码；",
+    "test_persistence write 按脚本自身行为覆盖 /app/state/persist_snapshot.json（基线测试动作，非 memory.json global reset）。"
+  ],
+  "endpoints": {
+    "/docs": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/config/capabilities": {
+      "status": 200,
+      "content_type": "application/json"
+    }
+  },
+  "commands": [
+    {
+      "key": "test_interrupt_run",
+      "cmd": [
+        "/usr/local/bin/python",
+        "/app/demo/test_interrupt.py",
+        "run"
+      ],
+      "exit_code": 0,
+      "duration_s": 12.56,
+      "timed_out": false,
+      "parsed_counts": {
+        "pass_lines": 9,
+        "fail_lines": 0,
+        "summary_matches_tail": []
+      },
+      "expected": {
+        "pass": 9,
+        "fail": 0
+      },
+      "pass": true,
+      "stdout_tail": "========================================================================\n#11 run：a 触发审核 -> b 确认续跑 -> c 取消路径\n========================================================================\n  状态文件 /app/state/geo_agent.db 存在，大小 311296 bytes\n  状态文件 /app/state/checkpoints.db 存在，大小 8552448 bytes\n\n--- 第一阶段（触发长途自驾审核）session=int-1797511220 ---\n  收到 review 事件 review_id = 8dc3d538f1a64f86ac66bb4bedade987\n  review 卡片 = {\"reason\": \"long_drive\", \"title\": \"长途自驾路线需要人工确认\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hour\": 4.9319444444444445, \"detail\": \"从延吉到长春，距离约422.5公里，驾车预计4.9小时。\", \"suggestion\": \"自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。\"}\n[PASS] a) 收到 review 事件且含 review_id\n[PASS] a) review 卡片含起终点/时长 —— origin=延吉 destination=长春 duration=4.9319444444444445\n\n--- 第二阶段（review_id=8dc3d538f1a64f86ac66bb4bedade987, approved=True）session=int-1797511220 ---\n  resume_source = interrupt\n  最终回答片段： 好的，从延吉到长春自驾大概422.5公里，正常开4.9小时左右。不过您带着老人，我建议别赶太紧，中途多歇一歇，节奏放慢点更舒服。  路线可以走延吉—敦化—长春这条线，中途在敦化停一下，吃顿午饭、活动活动腿脚。敦化人文气息挺浓，可以顺路看看六鼎山文化旅游区（不用爬山，走走逛逛就行），也符合您喜欢人文的口味。  吃的方面，敦化可以尝尝当地朝鲜族风味或东北家常菜，预算控制在200元以内没问题。  不过具体走哪条高速、沿途服务区这些细节我这边没有准确资料，不敢乱说，建议您出发前用导航确认一下实时路线和路况。\n[PASS] b) 确认后不再推送 review_required\n[PASS] b) 返回非空最终答案 —— len=252\n[PASS] b) 走 interrupt 真中断恢复(resume_source=interrupt) —— resume_source=interrupt\n\n--- 第一阶段（触发长途自驾审核）session=int-cancel-1797511226 ---\n  收到 review 事件 review_id = f05311cb310e47d093030a90cc4c22e5\n  review 卡片 = {\"reason\": \"long_drive\", \"title\": \"长途自驾路线需要人工确认\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hour\": 4.9319444444444445, \"detail\": \"从延吉到长春，距离约422.5公里，驾车预计4.9小时。\", \"suggestion\": \"自驾时长超过 3 小时，建议优先考虑高铁/动车或其他交通方式；如确认自驾，请注意休息与路况。\"}\n[PASS] c) 取消用例再次触发 review\n\n--- 第二阶段（review_id=f05311cb310e47d093030a90cc4c22e5, approved=False）session=int-cancel-1797511226 ---\n  resume_source = interrupt\n  最终回答片段： 从延吉到长春自驾得三个多小时，带着老人跑长途确实不太推荐，路上容易累。我这边更建议坐高铁，又快又舒服，到了长春再安排市内交通也方便。  不过您要是还是想自驾，我这边暂时没有更详细的路线资料，不敢瞎编。您看要不要我帮您查查高铁班次？到了长春再按您喜欢的美食和人文景点慢慢逛，节奏放慢点，预算也能控制住。\n[PASS] c) 取消后不再推送 review_required\n[PASS] c) 取消路径返回非空回答 —— len=150\n[PASS] c) 取消路径走 interrupt 恢复 —— resume_source=interrupt\n\n------------------------------------------------------------------------\n汇总：PASS=9  FAIL=0\n------------------------------------------------------------------------\n",
+      "stderr_tail": ""
+    },
+    {
+      "key": "test_persistence_write",
+      "cmd": [
+        "/usr/local/bin/python",
+        "/app/demo/test_persistence.py",
+        "write"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.53,
+      "timed_out": false,
+      "parsed_counts": {
+        "pass_lines": 8,
+        "fail_lines": 0,
+        "summary_matches_tail": []
+      },
+      "expected": {
+        "pass": 8,
+        "fail": 0
+      },
+      "pass": true,
+      "stdout_tail": "======================================================================\n#10 write：写入会话/消息/待审/审计（DB: /app/state/geo_agent.db ）\n======================================================================\n✅ [#10] 状态库已初始化：/app/state/geo_agent.db\n[PASS] store.upsert_session\n[PASS] store.append_message(user)\n[PASS] store.append_message(assistant)\n[PASS] store.save_pending_review\n[PASS] store.insert_audit\n\n--- 重启前 HTTP GET 证据 ---\nGET /sessions/persist-1797511232/messages -> HTTP 200\n  JSON 片段: {\"session_id\": \"persist-1797511232\", \"count\": 2, \"messages\": [{\"id\": 445, \"session_id\": \"persist-1797511232\", \"role\": \"user\", \"content\": \"你好，这是持久化测试的用户消息\", \"created_at\": \"2026-12-17T12:40:32.800Z\", \"meta\": {}}, {\"id\": 446, \"session_id\": \"persist-1797511232\", \"role\": \"assistant\", \"content\": \"收到，这是持久化测试的助手消息\", \"created_at\": \"2026-12-17T12:40:32.808Z\", \"meta\": {}}]}\nGET /reviews/pending?session_id=persist-1797511232 -> HTTP 200\n  JSON 片段: {\"session_id\": \"persist-1797511232\", \"count\": 1, \"pending\": [{\"review_id\": \"persist-rid-1797511232\", \"session_id\": \"persist-1797511232\", \"query\": \"持久化测试：从延吉自驾到长春（约4.2小时）\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hours\": 4.2, \"status\": \"pending\", \"created_at\": \"2026-12-17T12:40:32.813Z\", \"expires_at\": \"2026-12-17T12:50:32.813Z\", \"resolved_at\": null, \"approved\": null, \"payload\": {\"title\": \"长途自驾人工确认\", \"reason\": \"long_drive\"}}]}\nGET /reviews/audit?session_id=persist-1797511232 -> HTTP 200\n  JSON 片段: {\"session_id\": \"persist-1797511232\", \"count\": 1, \"audit\": [{\"id\": 46, \"review_id\": \"persist-rid-1797511232\", \"session_id\": \"persist-1797511232\", \"query\": \"持久化测试：从延吉自驾到长春（约4.2小时）\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hours\": 4.2, \"approved\": true, \"created_at\": \"2026-12-17T12:40:32.819Z\", \"resolved_at\": \"2026-12-17T12:40:32.819Z\", \"source\": \"persistence_test\"}]}\n[PASS] 重启前消息数>=2 —— count=2\n[PASS] 重启前待审含本次 rid —— pending=1\n[PASS] 重启前审计含本次 rid —— audit=1\n\n快照已写入 /app/state/persist_snapshot.json\nWRITE_DONE sid=persist-1797511232 rid=persist-rid-1797511232\n下一步：宿主执行  docker restart yanji_agent_api  后运行 verify\n",
+      "stderr_tail": ""
+    },
+    {
+      "key": "test_persistence_verify",
+      "cmd": [
+        "/usr/local/bin/python",
+        "/app/demo/test_persistence.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.45,
+      "timed_out": false,
+      "parsed_counts": {
+        "pass_lines": 9,
+        "fail_lines": 0,
+        "summary_matches_tail": []
+      },
+      "expected": {
+        "pass": 9,
+        "fail": 0
+      },
+      "pass": true,
+      "stdout_tail": "======================================================================\n#10 verify：重启后读取并与重启前快照比对\n======================================================================\n读取快照 sid=persist-1797511232 rid=persist-rid-1797511232（写入时间戳 1797511232）\n\n--- 重启后 HTTP GET 证据 ---\nGET /sessions/persist-1797511232/messages -> HTTP 200（重启前 200）\n  JSON 片段: {\"session_id\": \"persist-1797511232\", \"count\": 2, \"messages\": [{\"id\": 445, \"session_id\": \"persist-1797511232\", \"role\": \"user\", \"content\": \"你好，这是持久化测试的用户消息\", \"created_at\": \"2026-12-17T12:40:32.800Z\", \"meta\": {}}, {\"id\": 446, \"session_id\": \"persist-1797511232\", \"role\": \"assistant\", \"content\": \"收到，这是持久化测试的助手消息\", \"created_at\": \"2026-12-17T12:40:32.808Z\", \"meta\": {}}]}\nGET /reviews/pending?session_id=persist-1797511232 -> HTTP 200（重启前 200）\n  JSON 片段: {\"session_id\": \"persist-1797511232\", \"count\": 1, \"pending\": [{\"review_id\": \"persist-rid-1797511232\", \"session_id\": \"persist-1797511232\", \"query\": \"持久化测试：从延吉自驾到长春（约4.2小时）\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hours\": 4.2, \"status\": \"pending\", \"created_at\": \"2026-12-17T12:40:32.813Z\", \"expires_at\": \"2026-12-17T12:50:32.813Z\", \"resolved_at\": null, \"approved\": null, \"payload\": {\"title\": \"长途自驾人工确认\", \"reason\": \"long_drive\"}}]}\nGET /reviews/audit?session_id=persist-1797511232 -> HTTP 200（重启前 200）\n  JSON 片段: {\"session_id\": \"persist-1797511232\", \"count\": 1, \"audit\": [{\"id\": 46, \"review_id\": \"persist-rid-1797511232\", \"session_id\": \"persist-1797511232\", \"query\": \"持久化测试：从延吉自驾到长春（约4.2小时）\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hours\": 4.2, \"approved\": true, \"created_at\": \"2026-12-17T12:40:32.819Z\", \"resolved_at\": \"2026-12-17T12:40:32.819Z\", \"source\": \"persistence_test\"}]}\n[PASS] 重启后消息 HTTP 200 —— status=200\n[PASS] 重启后待审 HTTP 200 —— status=200\n[PASS] 重启后审计 HTTP 200 —— status=200\n[PASS] 重启后消息仍在(>=2) —— before=2 after=2\n[PASS] 重启后消息角色顺序 user->assistant —— roles=['user', 'assistant']\n[PASS] 重启后未决审核仍在且 status=pending —— before=1 after=1\n[PASS] 重启后审计仍在且 approved 为真(1/True) —— before=1 after=1\n[PASS] 重启后用户消息内容一致 —— content=你好，这是持久化测试的用户消息\n[PASS] 重启后待审起终点/时长一致 —— {\"review_id\": \"persist-rid-1797511232\", \"session_id\": \"persist-1797511232\", \"query\": \"持久化测试：从延吉自驾到长春（约4.2小时）\", \"origin\": \"延吉\", \"destination\": \"长春\", \"duration_hours\": 4.2, \"status\": \"pending\", \"created_at\": \"2026-12-17T12:40:32.813Z\", \"expires_at\": \"2026-12-17T12:50:32.813Z\", \"resolved_at\": null, \"ap...<truncated 72 chars>\n\n----------------------------------------------------------------------\n汇总：PASS=9  FAIL=0\n----------------------------------------------------------------------\n",
+      "stderr_tail": ""
+    }
+  ],
+  "overall_pass": true,
+  "baseline_expected": {
+    "test_interrupt_run": "9/9",
+    "test_persistence_write": "8/8",
+    "test_persistence_verify": "9/9"
+  }
+}

@@ -1,0 +1,69 @@
+# =============================================================================
+# #22 评测泛化 —— RAGAS 可选依赖组（默认评测不依赖 ragas）
+# 位置：eval/requirements.optional.txt（与 eval_rag.py / _ragas_side.py 同目录）
+#
+# 用途：仅在需要可选的 RAGAS ContextRecall + Faithfulness（LLM 评判）时安装。
+#       本地实体 Recall@5（eval_rag.py --skip-ragas）与泛化三子集
+#       （eval_generalization.py：同义改写 / 跨轮指代 / 无答案负样本）均不需要 ragas。
+#
+# 实测环境（HHH Windows / 容器 yanji_agent_api，镜像 yanji-geo-agent:latest a02061135bba）：
+#   Python 3.10.22；langchain 1.4.9 / langchain-core 1.7.6 / langchain-openai 1.7.4
+#   transformers 4.57.6 / tokenizers 0.22.2 / sentence-transformers 2.7.0
+#   langchain-huggingface 1.2.3 / huggingface-hub 0.36.2 / chromadb 1.5.9
+#
+# 【重要冲突结论（2026-12-17 容器内实测，已回滚，主环境恢复镜像基线）】
+#   在上述主环境直接 `pip install ragas` 会装到 ragas 0.4.4 + datasets 5.2.0
+#   + huggingface-hub 2.7.0，触发双向不可调和冲突：
+#     1) huggingface-hub 2.7.0 与 transformers 4.57.6 / tokenizers 0.22.2 /
+#        langchain-huggingface 1.2.3 的版本约束冲突，导致 `import core.rag`
+#        （HuggingFaceEmbeddings -> sentence_transformers -> transformers
+#        dependency_versions_check）抛 ImportError: huggingface-hub>=0.34,<1.0 required,
+#        found 2.7.0；
+#     2) 回退 huggingface-hub==0.36.2 后 core.rag 恢复，但 datasets 5.2.0 的
+#        arrow_dataset.py 依赖 huggingface_hub.errors.BucketNotFoundError（0.36.2 无此属性），
+#        `import datasets` 失败。
+#   即同一 site-packages 内 ragas/datasets 与 core.rag 的 transformers 栈不可共存。
+#   因此不要在运行 yanji_agent_api 的主容器 / 主环境直接安装本可选组。
+#
+# 【推荐解锁方式（最小动作）】
+#   方案 A（推荐）：独立虚拟环境或专用评测容器，与 core.rag 主栈隔离：
+#       python3.10 -m venv /opt/ragas_venv
+#       /opt/ragas_venv/bin/pip install -U pip
+#       /opt/ragas_venv/bin/pip install -r eval/requirements.optional.txt
+#   注意：_ragas_side.py 当前默认 `import core.rag` 取 contexts 与 LLM；
+#   隔离 venv 无 core.rag 依赖栈时，需为 side 增加「core.rag 导入失败 ->
+#   langchain_openai.ChatOpenAI 按环境变量直连 DeepSeek」的兜底（eval_rag.py 头部
+#   注释已说明该设计），或在装有 core.rag 栈的专用评测容器内安装本可选组。
+#
+#   方案 B：只跑本地实体指标（默认，无需 ragas，已验证可运行）：
+#       docker exec -w /app yanji_agent_api python eval_bench/eval_rag.py --skip-ragas
+#       docker exec -w /app yanji_agent_api python eval_bench/eval_generalization.py
+#
+# 【一键 RAGAS 小样本（隔离环境就绪后；DeepSeek key 仅从容器环境 / .env 只读获取，
+#   严禁写入本文件或任何产物）】
+#   docker exec -w /app yanji_agent_api python eval_bench/eval_rag.py \
+#     --dataset eval_bench/eval_dataset.json --limit 12 \
+#     --out eval_bench/eval_report_ragas_smoke.json \
+#     --ragas-out-dir eval_bench/_ragas_smoke
+#   产物：eval_bench/eval_report_ragas_smoke.json 与
+#         eval_bench/_ragas_smoke/_ragas_basic.json、_ragas_rrf.json
+#   （含 context_recall / faithfulness / n_context_recall / n_faithfulness /
+#     faithfulness_available / response_source_counts / context_recall_error /
+#     faithfulness_error / ragas_version）。
+#
+# 【版本 pin（2026-12-17 容器内 pip 实测可解析安装；仅用于隔离 venv / 专用容器）】
+ragas==0.4.4
+datasets==5.2.0
+# ragas 0.4.4 安装时连带解析到的版本（实测），按需固定；与主环境共存会触发上述冲突。
+huggingface-hub==2.7.0
+instructor==1.18.0
+scikit-network==0.33.5
+multiprocess==0.70.19
+dill==0.4.1
+diskcache==5.6.4
+docstring-parser==0.18.0
+nest-asyncio==1.6.0
+appdirs==1.4.4
+# RAGAS LLM 评判侧使用 OpenAI 兼容接口（DeepSeek）。主环境已含 langchain-openai 1.7.4；
+# 隔离环境若需安装，版本以该 venv 内 ragas 0.4.4 的依赖解析为准，不强制与主环境同版。
+langchain-openai

@@ -1,0 +1,45 @@
+{
+  "task": "#15c live pg/redis smoke",
+  "timestamp": "2026-12-18T09:03:48.770088+08:00",
+  "pg": {
+    "executed": true,
+    "ping": true,
+    "init_db": true,
+    "save_pending_review": true,
+    "concurrent_claim": {
+      "winners": 1,
+      "losers": 1,
+      "winner_reason": "claimed",
+      "loser_reason": "already_consumed",
+      "results": [
+        {
+          "claimed": true,
+          "reason": "claimed"
+        },
+        {
+          "claimed": false,
+          "reason": "already_consumed"
+        }
+      ]
+    },
+    "release_claim": true,
+    "reclaim_after_release": {
+      "claimed": true,
+      "reason": "claimed"
+    },
+    "cleanup_row_deleted": true,
+    "pass": true
+  },
+  "redis": {
+    "executed": true,
+    "acquire_first": true,
+    "acquire_second_blocked": true,
+    "release_wrong_token": false,
+    "release_correct": true,
+    "reacquire_after_release": true,
+    "release_after_reacquire": true,
+    "raw_ping": true,
+    "pass": true
+  },
+  "all_pass": true
+}

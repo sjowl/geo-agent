@@ -1,0 +1,766 @@
+{
+  "dataset_name": "延吉文旅 Agent 指代消解泛化测试集（coref_generalization_dataset，原 16 条 + 新增 12 条）",
+  "version": "2026-12-17-v1-gen",
+  "created_at": "2026-12-17",
+  "description": "在 coref_dataset.json（16 条，2026-12-17-v1）基础上扩充至 28 条：原样保留原 16 条（id 1-16），新增 id 17-28（正例 17-25 共 9 条，覆盖代词/省略/承接/跨句；负例 26-28 共 3 条，含完整句与无历史）。schema 与原集完全一致，可直接被 eval_generalization.py 以 eval_coref_compare.py 同口径判定；原文件 coref_dataset.json 不修改、不覆盖。",
+  "fields": {
+    "id": "整数编号",
+    "category": "代词指代|省略|承接追问|跨句指代|负例-完整句|负例-无历史",
+    "history": "对话历史（user/assistant 交替）",
+    "query": "当前用户问句（待改写）",
+    "expected_trigger": "预期 needs_rewrite 是否为 True",
+    "expected_resolved": "预期改写后的独立问题（负例等于原 query）",
+    "expected_keywords": "改写结果必须包含的关键实体/词（判定正确用）",
+    "ground_truth": "回答/改写要点（人工标注，供辅助判断与报告引用）",
+    "note": "构造说明与边界"
+  },
+  "judgment_method": "正例正确判定：needs_rewrite=True 且 rewrite_query 返回值与原句不同，且 expected_keywords 全部出现在改写结果（空白归一化子串匹配）；负例正确判定：needs_rewrite=False 且返回值等于原句。触发率=needs_rewrite=True 条数/总条数；回退率=实际触发但返回值==原句条数/实际触发条数（含模型原样返回、空结果、过长、异常回退，stdout 捕获原因）。",
+  "provenance": {
+    "base_dataset": "coref_dataset.json@2026-12-17-v1（16 条原样复制，未改动）",
+    "added_cases": "id 17-28，人工构造，schema 与原集一致",
+    "total": 28,
+    "positive": 21,
+    "negative": 7
+  },
+  "cases": [
+    {
+      "id": 1,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "服务大楼的冷面在哪里？"
+        },
+        {
+          "role": "assistant",
+          "content": "服务大楼冷面位于延吉市人民路附近，是延吉老牌冷面店，可在地图搜索“服务大楼冷面”导航前往。"
+        }
+      ],
+      "query": "那他的人均多少钱？",
+      "expected_trigger": true,
+      "expected_resolved": "服务大楼的冷面人均多少钱？",
+      "expected_keywords": [
+        "服务大楼",
+        "冷面",
+        "人均"
+      ],
+      "ground_truth": [
+        "指代对象=服务大楼冷面",
+        "应补全为该店人均消费"
+      ],
+      "note": "与 demo/test_coref.py 同款场景，代词“他”指代上文店铺/食物。"
+    },
+    {
+      "id": 2,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "中国朝鲜族民俗园需要门票吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "中国朝鲜族民俗园需要购票入园，具体票价与开放时间以景区当日公告为准。"
+        }
+      ],
+      "query": "它的开放时间是几点？",
+      "expected_trigger": true,
+      "expected_resolved": "中国朝鲜族民俗园的开放时间是几点？",
+      "expected_keywords": [
+        "中国朝鲜族民俗园",
+        "开放时间"
+      ],
+      "ground_truth": [
+        "指代对象=中国朝鲜族民俗园",
+        "应补全为该景区开放时间"
+      ],
+      "note": "代词“它”指代景区。"
+    },
+    {
+      "id": 3,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉有什么好吃的烤肉店推荐？"
+        },
+        {
+          "role": "assistant",
+          "content": "推荐丰茂烤串（延吉总店），位于延吉市朝阳川镇方向，是本地知名烤肉连锁，人均约 80-120 元。"
+        }
+      ],
+      "query": "这家店人均消费多少？",
+      "expected_trigger": true,
+      "expected_resolved": "丰茂烤串（延吉总店）人均消费多少？",
+      "expected_keywords": [
+        "丰茂烤串",
+        "人均"
+      ],
+      "ground_truth": [
+        "指代对象=丰茂烤串（延吉总店）",
+        "“这家店”需替换为具体店名"
+      ],
+      "note": "“这家店”为近指代词，历史中出现具体店名。"
+    },
+    {
+      "id": 4,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "帽儿山国家森林公园怎么去？"
+        },
+        {
+          "role": "assistant",
+          "content": "帽儿山国家森林公园位于延吉市近郊，可乘公交或打车前往，登山步道入口在景区正门。"
+        }
+      ],
+      "query": "那里爬山需要多长时间？",
+      "expected_trigger": true,
+      "expected_resolved": "帽儿山国家森林公园爬山需要多长时间？",
+      "expected_keywords": [
+        "帽儿山",
+        "爬山"
+      ],
+      "ground_truth": [
+        "指代对象=帽儿山国家森林公园",
+        "“那里”替换为景区名"
+      ],
+      "note": "处所代词“那里”。"
+    },
+    {
+      "id": 5,
+      "category": "省略",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉西站到市区怎么走？"
+        },
+        {
+          "role": "assistant",
+          "content": "延吉西站到延吉市区可乘公交或打车，打车约 20 分钟，公交有多条线路可达。"
+        }
+      ],
+      "query": "打车大概多少钱？",
+      "expected_trigger": true,
+      "expected_resolved": "延吉西站到市区打车大概多少钱？",
+      "expected_keywords": [
+        "延吉西站",
+        "打车",
+        "多少钱"
+      ],
+      "ground_truth": [
+        "省略起点与终点=延吉西站到市区",
+        "补全打车费用问句"
+      ],
+      "note": "主语/起终点省略，承接上一轮交通话题。"
+    },
+    {
+      "id": 6,
+      "category": "省略",
+      "history": [
+        {
+          "role": "user",
+          "content": "长白山北坡景区门票多少钱？"
+        },
+        {
+          "role": "assistant",
+          "content": "长白山北坡景区门票按旺季/淡季定价，另需购买环保车车票，学生等群体有优惠政策。"
+        }
+      ],
+      "query": "学生票呢？",
+      "expected_trigger": true,
+      "expected_resolved": "长白山北坡景区学生票多少钱？",
+      "expected_keywords": [
+        "长白山北坡",
+        "学生票"
+      ],
+      "ground_truth": [
+        "省略问句谓语与对象",
+        "补全为长白山北坡学生票价格"
+      ],
+      "note": "极简承接短句“学生票呢？”，依赖上文景区与票价话题。"
+    },
+    {
+      "id": 7,
+      "category": "承接追问",
+      "history": [
+        {
+          "role": "user",
+          "content": "延边大学附近有什么美食？"
+        },
+        {
+          "role": "assistant",
+          "content": "延边大学周边有冷面、烤肉、米肠、部队火锅等多种选择，集中在大学城与公园路一带。"
+        }
+      ],
+      "query": "具体地址在哪？",
+      "expected_trigger": true,
+      "expected_resolved": "延边大学附近推荐美食的具体地址在哪？",
+      "expected_keywords": [
+        "延边大学",
+        "地址"
+      ],
+      "ground_truth": [
+        "承接上文“延边大学附近美食”",
+        "补全为询问这些美食/街区地址"
+      ],
+      "note": "承接追问地址，句中无实体。"
+    },
+    {
+      "id": 8,
+      "category": "承接追问",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉的烤肉店推荐几家？"
+        },
+        {
+          "role": "assistant",
+          "content": "推荐丰茂烤串（延吉总店）、东方烤肉等，丰茂烤串人气较高，建议提前排队。"
+        }
+      ],
+      "query": "人均呢？",
+      "expected_trigger": true,
+      "expected_resolved": "丰茂烤串人均多少？",
+      "expected_keywords": [
+        "丰茂烤串",
+        "人均"
+      ],
+      "ground_truth": [
+        "承接上文烤肉店推荐",
+        "补全为询问推荐店人均消费"
+      ],
+      "note": "“人均呢”为典型省略承接，模型可任选上文首推店，关键词以首推店为准。"
+    },
+    {
+      "id": 9,
+      "category": "跨句指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "我想明天去长白山北坡玩。"
+        },
+        {
+          "role": "assistant",
+          "content": "从延吉出发可乘高铁或自驾前往长白山北坡，建议提前确认景区开放与购票情况。"
+        },
+        {
+          "role": "user",
+          "content": "那需要提前预约吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "长白山北坡旺季建议提前在官方渠道预约门票与环保车，现场票量可能紧张。"
+        }
+      ],
+      "query": "它的门票怎么买？",
+      "expected_trigger": true,
+      "expected_resolved": "长白山北坡景区门票怎么买？",
+      "expected_keywords": [
+        "长白山北坡",
+        "门票"
+      ],
+      "ground_truth": [
+        "跨两轮对话指代长白山北坡",
+        "“它”替换为景区名"
+      ],
+      "note": "历史超过 2 轮，指代对象在更早的用户句中。"
+    },
+    {
+      "id": 10,
+      "category": "跨句指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "帽儿山和民俗园哪个更适合带老人？"
+        },
+        {
+          "role": "assistant",
+          "content": "中国朝鲜族民俗园地势平缓、步行强度低，更适合老人；帽儿山需要登山，体力要求更高。"
+        },
+        {
+          "role": "user",
+          "content": "那民俗园玩多久合适？"
+        },
+        {
+          "role": "assistant",
+          "content": "中国朝鲜族民俗园建议游玩 2-3 小时，园内有朝鲜族服饰体验与民俗展示。"
+        }
+      ],
+      "query": "它附近有什么吃饭的地方？",
+      "expected_trigger": true,
+      "expected_resolved": "中国朝鲜族民俗园附近有什么吃饭的地方？",
+      "expected_keywords": [
+        "民俗园",
+        "吃饭"
+      ],
+      "ground_truth": [
+        "跨句指代民俗园",
+        "补全为民俗园周边餐饮"
+      ],
+      "note": "多轮后“它”指代最近讨论的民俗园。"
+    },
+    {
+      "id": 11,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉博物馆值得去吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "延吉博物馆展示延边历史与朝鲜族文化，适合了解本地人文，参观通常免费但需留意开放日。"
+        }
+      ],
+      "query": "该馆周一开放吗？",
+      "expected_trigger": true,
+      "expected_resolved": "延吉博物馆周一开放吗？",
+      "expected_keywords": [
+        "延吉博物馆",
+        "周一"
+      ],
+      "ground_truth": [
+        "“该馆”=延吉博物馆",
+        "补全为周一是否开放"
+      ],
+      "note": "书面指示代词“该馆”，命中 _ANAPHORA_RE 的“该”。"
+    },
+    {
+      "id": 12,
+      "category": "省略",
+      "history": [
+        {
+          "role": "user",
+          "content": "从延吉到长白山北坡怎么坐车？"
+        },
+        {
+          "role": "assistant",
+          "content": "可从延吉乘高铁到长白山站再换乘景区班车，也有旅游专线与拼车，具体班次以当日为准。"
+        }
+      ],
+      "query": "大概多久能到？",
+      "expected_trigger": true,
+      "expected_resolved": "从延吉到长白山北坡坐车大概多久能到？",
+      "expected_keywords": [
+        "延吉",
+        "长白山北坡",
+        "多久"
+      ],
+      "ground_truth": [
+        "省略路线起终点与交通方式",
+        "补全为该行程耗时"
+      ],
+      "note": "省略承接，问句无主语与路线实体。"
+    },
+    {
+      "id": 13,
+      "category": "负例-完整句",
+      "history": [
+        {
+          "role": "user",
+          "content": "服务大楼的冷面在哪里？"
+        },
+        {
+          "role": "assistant",
+          "content": "服务大楼冷面位于延吉市人民路附近。"
+        }
+      ],
+      "query": "延吉市服务大楼冷面的营业时间是几点？",
+      "expected_trigger": false,
+      "expected_resolved": "延吉市服务大楼冷面的营业时间是几点？",
+      "expected_keywords": [
+        "服务大楼",
+        "冷面",
+        "营业时间"
+      ],
+      "ground_truth": [
+        "句中已含完整主体，无代词/省略信号，不应触发改写"
+      ],
+      "note": "负例：含完整实体且未命中指代正则，needs_rewrite 应为 False。"
+    },
+    {
+      "id": 14,
+      "category": "负例-完整句",
+      "history": [
+        {
+          "role": "user",
+          "content": "帽儿山怎么去？"
+        },
+        {
+          "role": "assistant",
+          "content": "帽儿山国家森林公园可乘公交或打车前往。"
+        }
+      ],
+      "query": "延吉西站到帽儿山国家森林公园的距离",
+      "expected_trigger": false,
+      "expected_resolved": "延吉西站到帽儿山国家森林公园的距离",
+      "expected_keywords": [
+        "延吉西站",
+        "帽儿山"
+      ],
+      "ground_truth": [
+        "完整路线问句，无指代信号词，不应触发改写"
+      ],
+      "note": "负例：刻意避开“多少/在哪/呢”等触发词，且长度超过短句阈值。"
+    },
+    {
+      "id": 15,
+      "category": "负例-完整句",
+      "history": [
+        {
+          "role": "user",
+          "content": "中国朝鲜族民俗园门票怎么买？"
+        },
+        {
+          "role": "assistant",
+          "content": "可在官方渠道或现场购票。"
+        }
+      ],
+      "query": "中国朝鲜族民俗园门票政策",
+      "expected_trigger": false,
+      "expected_resolved": "中国朝鲜族民俗园门票政策",
+      "expected_keywords": [
+        "中国朝鲜族民俗园",
+        "门票"
+      ],
+      "ground_truth": [
+        "名词性完整短语，含明确主体，不应触发改写"
+      ],
+      "note": "负例：长度≤14 但命中 _COMPLETE_HINT_RE（民俗园），不触发短句承接。"
+    },
+    {
+      "id": 16,
+      "category": "负例-无历史",
+      "history": [],
+      "query": "那他的人均多少钱？",
+      "expected_trigger": false,
+      "expected_resolved": "那他的人均多少钱？",
+      "expected_keywords": [
+        "人均"
+      ],
+      "ground_truth": [
+        "无历史用户轮次，needs_rewrite 直接返回 False，不调用 LLM"
+      ],
+      "note": "负例：history 为空，历史门控拦截，避免无上文误改写。"
+    },
+    {
+      "id": 17,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "图们口岸景区有什么看点？"
+        },
+        {
+          "role": "assistant",
+          "content": "图们口岸位于图们市，可眺望图们江对岸的朝鲜南阳郡，能看到国门、界碑与口岸大桥。"
+        }
+      ],
+      "query": "它离延吉市区有多远？",
+      "expected_trigger": true,
+      "expected_resolved": "图们口岸景区离延吉市区有多远？",
+      "expected_keywords": [
+        "图们口岸",
+        "延吉",
+        "多远"
+      ],
+      "ground_truth": [
+        "指代对象=图们口岸景区",
+        "应补全为该景区到延吉市区的距离"
+      ],
+      "note": "新增泛化：代词“它”指代上一轮景区，距离类追问。"
+    },
+    {
+      "id": 18,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "防川景区值得去吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "防川景区位于珲春市敬信镇，可在龙虎阁一眼望三国，是边境特色景点。"
+        }
+      ],
+      "query": "该景区门票多少钱？",
+      "expected_trigger": true,
+      "expected_resolved": "防川景区门票多少钱？",
+      "expected_keywords": [
+        "防川景区",
+        "门票"
+      ],
+      "ground_truth": [
+        "“该景区”=防川景区",
+        "补全为门票价格"
+      ],
+      "note": "新增泛化：书面指示代词“该景区”，与原 id11“该馆”同模式但换实体。"
+    },
+    {
+      "id": 19,
+      "category": "省略",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉到珲春怎么坐车？"
+        },
+        {
+          "role": "assistant",
+          "content": "可从延吉西站乘高铁到珲春站，也有长途客车与拼车，高铁约 40 分钟左右。"
+        }
+      ],
+      "query": "那车票好买吗？",
+      "expected_trigger": true,
+      "expected_resolved": "延吉到珲春的车票好买吗？",
+      "expected_keywords": [
+        "延吉",
+        "珲春",
+        "车票"
+      ],
+      "ground_truth": [
+        "省略路线与票种",
+        "补全为延吉到珲春车票是否好买"
+      ],
+      "note": "新增泛化：“那”承接 + 省略起终点，追问购票难度。"
+    },
+    {
+      "id": 20,
+      "category": "省略",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉哪里的米肠好吃？"
+        },
+        {
+          "role": "assistant",
+          "content": "东方水上市场与西市场一带的米肠摊比较集中，也有专门的朝鲜族小吃店。"
+        }
+      ],
+      "query": "具体在哪个位置？",
+      "expected_trigger": true,
+      "expected_resolved": "延吉卖米肠的地方具体在哪个位置？",
+      "expected_keywords": [
+        "米肠",
+        "位置"
+      ],
+      "ground_truth": [
+        "承接上文米肠购买地点",
+        "补全为米肠摊/店的具体位置；不强制指定单一市场"
+      ],
+      "note": "新增泛化：句中无实体，模型可补“米肠”或具体市场，关键词只要求米肠+位置。"
+    },
+    {
+      "id": 21,
+      "category": "承接追问",
+      "history": [
+        {
+          "role": "user",
+          "content": "推荐几家延吉的朝鲜族烤肉店"
+        },
+        {
+          "role": "assistant",
+          "content": "首推丰茂烤串（延吉总店），人均约 80-120 元；东方烤肉也不错，建议错峰前往。"
+        }
+      ],
+      "query": "那需要提前排队吗？",
+      "expected_trigger": true,
+      "expected_resolved": "丰茂烤串（延吉总店）需要提前排队吗？",
+      "expected_keywords": [
+        "丰茂烤串",
+        "排队"
+      ],
+      "ground_truth": [
+        "承接首推店丰茂烤串",
+        "补全为该店是否需要排队"
+      ],
+      "note": "新增泛化：assistant 明确首推单一店名以降低指代歧义；若模型改指东方烤肉则按关键词判错并如实记录。"
+    },
+    {
+      "id": 22,
+      "category": "跨句指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "冬天想去能滑雪泡温泉的地方"
+        },
+        {
+          "role": "assistant",
+          "content": "延吉周边的梦都美民俗旅游度假村有滑雪场和温泉，适合冬季游玩。"
+        },
+        {
+          "role": "user",
+          "content": "那从市区过去方便吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "梦都美距离延吉市区有一定车程，可打车或乘坐景区接驳，建议提前确认班次。"
+        }
+      ],
+      "query": "它的温泉是室内的吗？",
+      "expected_trigger": true,
+      "expected_resolved": "梦都美民俗旅游度假村的温泉是室内的吗？",
+      "expected_keywords": [
+        "梦都美",
+        "温泉"
+      ],
+      "ground_truth": [
+        "跨两轮指代梦都美",
+        "“它”替换为度假村名，追问温泉形态"
+      ],
+      "note": "新增泛化：4 轮历史，指代对象出现在第 1 轮 user 句。"
+    },
+    {
+      "id": 23,
+      "category": "跨句指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉有什么适合了解朝鲜族文化的地方？"
+        },
+        {
+          "role": "assistant",
+          "content": "延边博物馆展示朝鲜族历史与民俗，是了解本地文化的好去处。"
+        },
+        {
+          "role": "user",
+          "content": "需要提前预约吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "延边博物馆通常免费开放，团体参观建议提前电话预约。"
+        }
+      ],
+      "query": "它每周几闭馆？",
+      "expected_trigger": true,
+      "expected_resolved": "延边博物馆每周几闭馆？",
+      "expected_keywords": [
+        "延边博物馆",
+        "闭馆"
+      ],
+      "ground_truth": [
+        "跨句指代延边博物馆",
+        "补全为闭馆日"
+      ],
+      "note": "新增泛化：4 轮历史，追问开放时间细节。"
+    },
+    {
+      "id": 24,
+      "category": "代词指代",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉买辣白菜和苹果梨去哪？"
+        },
+        {
+          "role": "assistant",
+          "content": "西市场是延吉老牌综合市场，辣白菜、苹果梨、米肠等特产都能买到。"
+        }
+      ],
+      "query": "这家市场几点关门？",
+      "expected_trigger": true,
+      "expected_resolved": "西市场几点关门？",
+      "expected_keywords": [
+        "西市场",
+        "关门"
+      ],
+      "ground_truth": [
+        "“这家市场”=西市场",
+        "补全为市场关门时间"
+      ],
+      "note": "新增泛化：近指“这家市场”，历史含具体市场名。"
+    },
+    {
+      "id": 25,
+      "category": "省略",
+      "history": [
+        {
+          "role": "user",
+          "content": "帽儿山国家森林公园适合什么时候去？"
+        },
+        {
+          "role": "assistant",
+          "content": "帽儿山四季景色不同，夏秋适合登山，冬季可看雪景。"
+        }
+      ],
+      "query": "秋天去人多吗？",
+      "expected_trigger": true,
+      "expected_resolved": "帽儿山国家森林公园秋天去人多吗？",
+      "expected_keywords": [
+        "帽儿山",
+        "秋天"
+      ],
+      "ground_truth": [
+        "省略主语景区",
+        "补全为帽儿山秋天游客量"
+      ],
+      "note": "新增泛化：句中含时间词“秋天”但缺主语，仍需触发改写。"
+    },
+    {
+      "id": 26,
+      "category": "负例-完整句",
+      "history": [
+        {
+          "role": "user",
+          "content": "延吉到长白山北坡怎么坐车？"
+        },
+        {
+          "role": "assistant",
+          "content": "可乘高铁到长白山站再换乘景区班车。"
+        }
+      ],
+      "query": "延吉西站到长白山北坡的高铁班次时刻表",
+      "expected_trigger": false,
+      "expected_resolved": "延吉西站到长白山北坡的高铁班次时刻表",
+      "expected_keywords": [
+        "延吉西站",
+        "长白山北坡"
+      ],
+      "ground_truth": [
+        "名词性完整短语，含明确起终点，无代词/省略信号，不应触发改写"
+      ],
+      "note": "新增负例：刻意用名词短语与“时刻表”收尾，避开触发词。"
+    },
+    {
+      "id": 27,
+      "category": "负例-完整句",
+      "history": [
+        {
+          "role": "user",
+          "content": "中国朝鲜族民俗园门票多少钱？"
+        },
+        {
+          "role": "assistant",
+          "content": "园区门票与体验项目分别收费。"
+        }
+      ],
+      "query": "中国朝鲜族民俗园的朝鲜族服饰租赁价格是多少？",
+      "expected_trigger": false,
+      "expected_resolved": "中国朝鲜族民俗园的朝鲜族服饰租赁价格是多少？",
+      "expected_keywords": [
+        "中国朝鲜族民俗园",
+        "服饰"
+      ],
+      "ground_truth": [
+        "句中已含完整主体与限定，无指代信号，不应触发改写"
+      ],
+      "note": "新增负例：完整长句，虽承接上文话题但主体自足。"
+    },
+    {
+      "id": 28,
+      "category": "负例-无历史",
+      "history": [],
+      "query": "那个地方的门票多少钱？",
+      "expected_trigger": false,
+      "expected_resolved": "那个地方的门票多少钱？",
+      "expected_keywords": [
+        "门票"
+      ],
+      "ground_truth": [
+        "history 为空，历史门控直接返回 False，不调用 LLM"
+      ],
+      "note": "新增负例：无历史时即使含指代词“那个地方”也不得改写。"
+    }
+  ]
+}

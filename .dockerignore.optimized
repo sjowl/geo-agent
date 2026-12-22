@@ -1,0 +1,74 @@
+# ============================================================
+# .dockerignore.optimized —— #12 镜像精简候选配套忽略清单
+#
+# 用法：
+#   方式 A（支持 --ignorefile 的 Docker 版本）：
+#     docker build -f Dockerfile.optimized --ignorefile .dockerignore.optimized \
+#       -t yanji-geo-agent:slim-candidate .
+#   方式 B（本机 Docker 29.9.3 / buildx 0.38.1 实测不支持 --ignorefile）：
+#     直接 docker build -f Dockerfile.optimized -t yanji-geo-agent:slim-candidate .
+#     此时使用仓库原有 .dockerignore（本文件不覆盖、不替换它）；
+#     本候选清单留存，待支持的环境或用户决定切换时再替换原 .dockerignore。
+#
+# 原则：
+#   - 只排除运行镜像不需要的大体积目录 / 备份 / 评测 / 演示 / 密钥 / 缓存；
+#   - 绝不排除运行时需要的 core/*.py、web_ui.py、fastapi_server.py、memory.json；
+#   - eval/、demo/ 不进运行镜像，但开发流通过 bind-mount 与 docker cp 不受影响
+#     （compose 挂载的是 ./core、./web_ui.py、./fastapi_server.py、./memory.json 等，
+#      不依赖镜像内的 eval/demo 副本）。
+# ============================================================
+
+# ----- Python 虚拟环境 / 缓存 -----
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ----- 版本控制 / IDE -----
+.git/
+.idea/
+.vscode/
+
+# ----- 大体积数据与模型（运行时由 docker-compose volume 挂载，不打进镜像）-----
+chroma_db_final/
+chroma_db_final_*_bak/
+models_cache/
+model_cache/
+data/raw/
+# 实测 data/chroma_db_csv 为 Chroma 本地向量段文件 + chroma.sqlite3（约数 MB），
+# 运行时向量库走 ./chroma_db_final 挂载，该目录为历史/本地副本，不进镜像。
+data/chroma_db_csv/
+# 实测 core/chroma_db_final 约 60.2MB、core/chroma_db 约 0.4MB（原镜像 COPY . 层 65.9MB
+# 的主要来源）；运行时不依赖 core 内的向量库副本，故排除。
+core/chroma_db_final/
+core/chroma_db/
+core/chroma_db*/
+
+# ----- 备份 / 状态 / 评测 / 演示（运行镜像不需要；bind-mount 开发流不受影响）-----
+# backup/：20261217-013154 等只读快照，仅用于回滚参考，不进镜像。
+backup/
+# state/：SQLite 持久化状态目录（A 代理能力，当前仓库尚未创建；预留排除，避免未来误打包）。
+state/
+# eval/：评测脚本与数据集，在宿主 .venv 或 docker cp 进容器执行，不进运行镜像。
+eval/
+# demo/：演示脚本与启停脚本，通过 docker cp / 宿主 PowerShell 执行，不进运行镜像。
+demo/
+
+# ----- 文档 / 日志 / 密钥（容器运行时不需要）-----
+*.md
+*.bak
+*.log
+.env
+.DS_Store
+
+# ----- 构建上下文自身文件（无需进入镜像）-----
+.dockerignore
+.dockerignore.optimized
+
+# ----- 其他可排除的临时/打包文件 -----
+*.zip
+*.tar.gz
+*.tar

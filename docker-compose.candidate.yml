@@ -1,0 +1,75 @@
+# ============================================================
+# docker-compose.candidate.yml —— #25 蓝绿发布「绿环境」候选栈
+# ------------------------------------------------------------
+# 用途：publish.ps1 在切换正式环境之前，先用同一镜像起一套候选服务，
+#       做健康检查与冒烟；通过后才把正式栈（docker-compose.yml）切到新镜像。
+# 与正式栈的隔离点：
+#   - 前端端口 8502（正式仍占 8501），用户无感；
+#   - 容器名 *_candidate，不覆盖 yanji_agent / yanji_agent_api；
+#   - 状态库挂 ./state_candidate（独立目录），避免与正式 SQLite 双写 WAL；
+#   - 向量库 / 模型缓存 / data 只读复用，不复制、不重建。
+# 用法（由脚本调用，一般不手工执行）：
+#   $env:IMAGE_TAG="20261218-0910"; docker compose -f docker-compose.yml -f docker-compose.candidate.yml --profile candidate up -d
+# 清理：
+#   docker compose -f docker-compose.yml -f docker-compose.candidate.yml --profile candidate down
+# ============================================================
+
+services:
+  api_candidate:
+    build: .
+    image: yanji-geo-agent:${IMAGE_TAG:-latest}
+    container_name: yanji_agent_api_candidate
+    profiles: ["candidate"]
+    command: ["uvicorn", "fastapi_server:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
+    environment:
+      - CHROMA_API_IMPL=chromadb.api.rust.RustBindingsAPI
+      # 候选栈固定 sqlite 本地状态，避免误连正式 PG/Redis 产生双写
+      - STATE_BACKEND=sqlite
+      - STATE_DB=/app/state_candidate/geo_agent.db
+      - AUTH_ENABLED=false
+    volumes:
+      - ./chroma_db_final:/app/chroma_db_final
+      - ./data:/app/data
+      - ./model_cache:/root/.cache
+      - ./memory.json:/app/memory.json:ro
+      - ./core:/app/core
+      - ./fastapi_server.py:/app/fastapi_server.py
+      - ./state_candidate:/app/state_candidate
+      - ./demo:/app/demo:ro
+    restart: "no"
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+  geo-agent_candidate:
+    build: .
+    image: yanji-geo-agent:${IMAGE_TAG:-latest}
+    container_name: yanji_agent_candidate
+    profiles: ["candidate"]
+    ports:
+      - "8502:8501"
+    env_file:
+      - .env
+    environment:
+      - API_BASE_URL=http://api_candidate:8000
+      - CHROMA_API_IMPL=chromadb.api.rust.RustBindingsAPI
+    volumes:
+      - ./chroma_db_final:/app/chroma_db_final
+      - ./data:/app/data
+      - ./model_cache:/root/.cache
+      - ./core:/app/core
+      - ./web_ui.py:/app/web_ui.py
+    depends_on:
+      - api_candidate
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
